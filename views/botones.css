@@ -1,0 +1,23 @@
+@media (any-hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(
+    button,
+    input:is([type="button"], [type="submit"], [type="reset"], [type="image"]),
+    [role="button"],
+    label.photo-picker,
+    a[href]:is(.button, .publish-link, .primary-link, .soft-link, .avatar, .help,
+      .notifications-link, .notification-action, .map-link),
+    :is(header nav, .requests-shortcuts, .request-tabs, .adoption-card, .own-actions,
+      .chat-empty, .conversation-heading, .success-actions) a[href],
+    .topbar a.back[href]
+  ):not(:disabled, [aria-disabled="true"], [aria-disabled="true"] *) {
+    transition-property: scale, translate, color, background-color, border-color, box-shadow, filter;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+
+    &:hover,
+    &.photo-picker:has(+ input[type="file"]:enabled:hover) {
+      scale: 1.06;
+      translate: 0 -1px;
+    }
+  }
+}

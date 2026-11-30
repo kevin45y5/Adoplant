@@ -1,0 +1,414 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+
+:root {
+  --verde-bosque: #234537;
+  --verde-profundo: #19372b;
+  --verde-salvia: #dfe9e0;
+  --verde-claro: #eff4ee;
+  --marfil: #f7f6f0;
+  --papel: #fff;
+  --tinta: #202d27;
+  --texto-secundario: #536259;
+  --borde: #dce3dd;
+  --radio: 18px;
+  --sombra: 0 18px 42px rgba(27, 52, 40, .09);
+  --bosque-noche: #142b20;
+  --lima: #e0eea8;
+  --titulo: 'Fraunces', Georgia, serif;
+}
+
+body[data-vista] {
+  background: var(--marfil);
+  color: var(--tinta);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+body[data-vista] > header {
+  background: var(--bosque-noche);
+  color: #f9f8ee;
+  border-bottom: 1px solid #244133;
+}
+
+body[data-vista]:not([data-vista="acceso"], [data-vista="registro"], [data-vista="perfil"]) > header {
+  height: auto;
+  min-height: 72px;
+  padding-block: 12px;
+}
+
+body[data-vista] > header nav { flex-wrap: wrap; gap: 10px 16px; }
+body[data-vista] > header nav .active { background: var(--lima); color: var(--bosque-noche); font-weight: 800; }
+body[data-vista] > header .brand { gap: 10px; font-size: 1.125rem; }
+body[data-vista] > header .brand img { border-radius: 50%; }
+body[data-vista] > header :is(a, button):focus-visible { outline-color: var(--lima); }
+body[data-vista] > footer { border-color: var(--borde); color: var(--texto-secundario); font-size: .8125rem; }
+
+body[data-vista] h1 {
+  color: var(--verde-bosque);
+  font-family: var(--titulo);
+  font-size: clamp(2rem, 4.6vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -.047em;
+  line-height: 1.02;
+}
+
+body[data-vista] h2 {
+  color: var(--verde-bosque);
+  font-family: inherit;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+
+body[data-vista] :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #4d775f;
+  outline-offset: 3px;
+}
+
+body[data-vista] :is(.btn-primary, .primary-button, .primary-link, .adopt-button,
+  .confirm-delivery, .detail-button, button.primary, #searchForm button, #publishButton,
+  #adminSearch button, #adminConfirm, #metricasActualizar, .recovery-card button[type="submit"],
+  .recovery-card a.button):not(:disabled, [aria-disabled="true"]) {
+  background: var(--verde-bosque);
+  color: var(--papel);
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+body[data-vista] :is(.btn-primary, .primary-button, .primary-link, .adopt-button,
+  .confirm-delivery, .detail-button, button.primary, #searchForm button, #publishButton,
+  #adminSearch button, #adminConfirm, #metricasActualizar, .recovery-card button[type="submit"],
+  .recovery-card a.button):not(:disabled, [aria-disabled="true"]):hover {
+  background: var(--verde-profundo);
+}
+
+body[data-vista] > header .publish-link:not([aria-disabled="true"]) {
+  padding: .7rem 1rem;
+  background: var(--lima);
+  color: var(--bosque-noche);
+  border-radius: 12px;
+  font-size: .8125rem;
+  font-weight: 750;
+}
+
+body[data-vista] > header .publish-link:not([aria-disabled="true"]):hover { background: #eff7c6; }
+
+body[data-vista] :is(.search-panel, .plant-card, .publication-card, .profile-card, .recovery-card,
+  .request-card, .request-detail-card, .delivery-card, .adoption-card, .table-wrap,
+  .metricas-tarjeta, .metricas-indicadores > div, .conversation) {
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+/* Acceso y registro */
+body:is([data-vista="acceso"], [data-vista="registro"]) > header :is(nav, nav a, nav span) { color: #e2e9de; }
+body:is([data-vista="acceso"], [data-vista="registro"]) > header > div span { color: #f6f5e9; }
+body:is([data-vista="acceso"], [data-vista="registro"]) > header button { background: var(--lima); color: var(--bosque-noche); }
+body:is([data-vista="acceso"], [data-vista="registro"]) > main { padding: clamp(16px, 5vw, 72px); }
+
+body[data-vista] .acceso-tarjeta {
+  width: 100%;
+  max-width: 1180px;
+  border: 1px solid var(--borde);
+  border-radius: 28px;
+  box-shadow: var(--sombra);
+}
+
+[data-vista="acceso"] .bg-left-card {
+  background: linear-gradient(150deg, #142b2088 5%, #142b20b0 52%, #142b20 100%),
+    var(--bosque-noche) url('/views/invernadero.webp') 63% center / cover no-repeat;
+  padding: clamp(24px, 4vw, 52px);
+  border: 0;
+}
+
+[data-vista="acceso"] .bg-left-card > div { margin: auto 0 0; padding: 0; text-align: left; }
+[data-vista="acceso"] .bg-left-card > div > div:first-child { margin-left: 0; }
+[data-vista="acceso"] .bg-left-card > div > div:last-child { max-width: none; }
+[data-vista="acceso"] .bg-left-card > div > div:last-child > div {
+  background: #142b20b5;
+  border-color: #fff4;
+  padding: clamp(6px, 1.3vw, 14px) 6px;
+  text-align: center;
+}
+[data-vista="acceso"] .bg-left-card > div > div:last-child span { color: #edf0df; }
+[data-vista="acceso"] .bg-left-card > div > div:last-child span:first-child { color: var(--lima); font-size: 1.125rem; }
+[data-vista="acceso"] .bg-left-card h1 { max-width: 16ch; margin: 0; color: #fff9e8; font-size: clamp(2.25rem, 4.7vw, 4.3rem); }
+[data-vista="acceso"] .bg-left-card h1 + p { max-width: 44ch; margin-inline: 0; color: #edf0df; font-size: .9375rem; }
+
+body[data-vista] .acceso-formulario {
+  justify-content: center;
+  padding: clamp(24px, 4vw, 52px);
+}
+
+[data-vista="acceso"] .acceso-formulario h2 {
+  font: 500 clamp(2rem, 4.4vw, 3.375rem)/1 var(--titulo);
+  letter-spacing: -.045em;
+}
+[data-vista="acceso"] .acceso-formulario > div > span { color: #4c695a; }
+
+[data-vista="acceso"] #loginBtn, [data-vista="registro"] #registerBtn {
+  min-height: 52px;
+  font-size: .9375rem;
+}
+
+body[data-vista] :is(.acceso-formulario,.registro-contenido) :is(p, label, input, select) {
+  font-size: .875rem;
+}
+
+body[data-vista] :is(.acceso-formulario,.registro-contenido) :is(input:not([type="checkbox"]), select) {
+  min-height: 44px;
+  background: var(--marfil);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--tinta);
+}
+
+[data-vista="registro"] .registro-intro {
+  padding: clamp(20px, 3vw, 36px);
+  background: linear-gradient(0deg, #142b20 0%, #142b2099 65%, #142b2055 100%),
+    var(--bosque-noche) url('/views/invernadero.webp') 64% center / cover no-repeat;
+  border-radius: var(--radio);
+  text-align: left;
+}
+
+[data-vista="registro"] .registro-intro :is(h1, p) { color: #f9f8ee; }
+[data-vista="registro"] #registerForm { width: 100%; min-width: 0; }
+
+@media (min-width: 1024px) {
+  [data-vista="registro"] .registro-contenido {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    align-items: stretch;
+    gap: 32px;
+  }
+
+  [data-vista="registro"] .registro-intro { width: 100%; margin: 0; align-content: end; }
+}
+
+[data-vista="recuperar"] .recovery-card aside {
+  background: linear-gradient(0deg, #142b20 0%, #142b20a6 100%),
+    var(--bosque-noche) url('/views/invernadero.webp') 62% center / cover no-repeat;
+}
+[data-vista="recuperar"] .recovery-card aside :is(h2, p, strong, small) { color: #f9f8ee; }
+[data-vista="recuperar"] > header :is(a, .brand) { color: #f9f8ee; }
+[data-vista="recuperar"] :is(.badge, .section-icon, .seal, .notice) { background: var(--verde-salvia); color: var(--verde-bosque); }
+[data-vista="recuperar"] .form-panel :is(p, label, input:not([type="checkbox"])) { font-size: .875rem; }
+[data-vista="recuperar"] .form-panel :is(input:not([type="checkbox"]), .code-slots span) {
+  background: var(--marfil);
+  border-color: var(--borde);
+  border-radius: var(--radio);
+}
+
+/* Catálogo y detalle de planta */
+[data-vista="inicio"] > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 12px;
+  padding: 0 max(24px, calc((100% - 1240px) / 2));
+}
+
+[data-vista="inicio"] > header > .brand { justify-self: start; margin-block: 13px; }
+[data-vista="inicio"] > header .brand img { width: 38px; height: 38px; }
+[data-vista="inicio"] .header-actions { grid-column: 2; grid-row: 1; font-size: .8125rem; }
+[data-vista="inicio"] .avatar { width: 38px; height: 38px; background: #355445; font-size: 1rem; }
+
+[data-vista="inicio"] > header nav {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  gap: 2px 7px;
+  border-top: 1px solid #fff3;
+  padding-block: 5px;
+}
+
+[data-vista="inicio"] > header nav :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: .8125rem;
+  line-height: 1.25;
+}
+
+[data-vista="inicio"] > header nav :is(a, button):not(.active):hover { background: #fff2; }
+[data-vista="inicio"] > main { max-width: 1288px; padding: 24px 24px 52px; }
+[data-vista="inicio"] #exploreShortcuts { gap: 8px; margin-bottom: 14px; font-size: .75rem; }
+[data-vista="inicio"] #exploreShortcuts a { background: var(--verde-salvia); color: var(--verde-profundo); border-radius: 8px; }
+
+[data-vista="inicio"] #exploreHero {
+  isolation: isolate;
+  overflow: hidden;
+  margin-bottom: 0;
+  padding: clamp(32px, 3.2vw, 56px) clamp(32px, 5vw, 76px) clamp(44px, 4.5vw, 68px);
+  background: var(--bosque-noche);
+  border: 0;
+  border-radius: 26px;
+}
+
+[data-vista="inicio"] #exploreHero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 36%;
+  background: linear-gradient(90deg, var(--bosque-noche), transparent 59%),
+    url('/views/invernadero.webp') 67% center / cover no-repeat;
+}
+
+[data-vista="inicio"] #exploreHero .eyebrow {
+  padding: 7px 11px;
+  border-radius: 7px;
+  background: var(--lima);
+  color: var(--bosque-noche);
+  font-size: .6875rem;
+  letter-spacing: .065em;
+}
+
+[data-vista="inicio"] #exploreHero h1 {
+  max-width: 13ch;
+  margin-block: 18px 14px;
+  color: #fff9e9;
+  font-size: clamp(2.65rem, 5.12vw, 5rem);
+  line-height: .99;
+}
+
+[data-vista="inicio"] #exploreHero p { max-width: 37ch; color: #e2e9dc; font-size: clamp(.9375rem, 1.4vw, 1.0625rem); text-wrap: pretty; }
+[data-vista="inicio"] #exploreHero .live { position: static; display: inline-block; margin-top: 14px; color: var(--lima); font-size: .75rem; }
+
+body[data-vista] :is(.eyebrow, .ethical, .available, .availability-badge, .success-available) {
+  background-color: var(--verde-salvia);
+  color: var(--verde-bosque);
+}
+
+[data-vista="inicio"] .search-panel {
+  position: relative;
+  margin: -27px clamp(0px, 2.6vw, 38px) 32px;
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: 20px;
+}
+
+[data-vista="inicio"] #searchForm { min-height: 56px; background: var(--marfil); border-color: var(--borde); border-radius: 13px; }
+[data-vista="inicio"] #searchForm button { min-height: 42px; padding-inline: clamp(12px, 3vw, 30px); font-size: .875rem; }
+[data-vista="inicio"] #search { color: var(--tinta); font-size: .9375rem; }
+[data-vista="inicio"] .filters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; align-items: stretch; margin-top: 12px; }
+[data-vista="inicio"] .filters label { display: grid; gap: 4px; min-width: 0; background: var(--verde-claro); border-color: var(--borde); border-radius: 10px; font-size: .75rem; font-weight: 700; }
+[data-vista="inicio"] .filters select { width: 100%; max-width: none; min-height: 25px; font-size: .8125rem; font-weight: 500; }
+[data-vista="inicio"] .search-note { margin-top: 14px; color: var(--texto-secundario); font-size: .75rem; }
+[data-vista="inicio"] #clear, body[data-vista] :is(button.secondary, #saveDraft) {
+  background: var(--papel);
+  color: var(--verde-bosque);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+[data-vista="inicio"] #clear { width: 100%; padding: 7px; font-size: .8125rem; font-weight: 700; }
+[data-vista="inicio"] .section-heading { align-items: baseline; border-bottom: 1px solid var(--borde); padding-bottom: 12px; }
+[data-vista="inicio"] .section-heading h2 { font: 500 clamp(1.75rem, 4vw, 2.85rem)/1.1 var(--titulo); letter-spacing: -.035em; }
+[data-vista="inicio"] .section-heading h2 span { color: var(--texto-secundario); font: 600 .8125rem 'Plus Jakarta Sans', sans-serif; }
+[data-vista="inicio"] .section-heading .ethical { padding: 6px 10px; border-radius: 8px; font-size: .75rem; }
+[data-vista="inicio"] .plant-grid { gap: clamp(12px, 2vw, 24px); }
+
+body[data-vista] .plant-card { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+body[data-vista] .plant-card .photo-wrap { aspect-ratio: 4 / 3; height: auto; background: var(--verde-claro); border-radius: 0; }
+body[data-vista] .plant-card .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+body[data-vista] .plant-card .photo-wrap img.fallback { object-fit: contain; }
+body[data-vista] .plant-card .available { top: 12px; left: 12px; padding: 5px 9px; background: var(--lima); font-size: .6875rem; }
+body[data-vista] .plant-card .card-body { display: flex; flex: 1; flex-direction: column; align-items: stretch; padding: clamp(12px, 2vw, 21px); }
+body[data-vista] .plant-card .category { color: #48705a; font-size: .6875rem; }
+body[data-vista] .plant-card h3 { margin-bottom: 10px; color: var(--verde-bosque); font: 500 clamp(1.25rem, 2.3vw, 1.8rem)/1.08 var(--titulo); }
+body[data-vista] .plant-card .traits { display: flex; flex-wrap: wrap; gap: 5px; }
+body[data-vista] .plant-card .trait { background: var(--verde-claro); color: var(--verde-profundo); font-size: .75rem; overflow-wrap: anywhere; }
+body[data-vista] .plant-card .zone { color: var(--texto-secundario); font-size: .8125rem; }
+body[data-vista] .plant-card .detail-button { margin-top: auto; min-height: 42px; font-size: .8125rem; }
+
+[data-vista="planta"] .hero-photo { aspect-ratio: 1; background: var(--verde-claro); border-radius: 24px; box-shadow: var(--sombra); }
+[data-vista="planta"] .plant-information { min-width: 0; }
+[data-vista="planta"] .plant-information h2 { font-size: 1.125rem; }
+[data-vista="planta"] :is(.info-box p, .fact strong, .care-line, .donor-note p) { font-size: .875rem; }
+[data-vista="planta"] .fact small { font-size: .6875rem; letter-spacing: .045em; }
+body[data-vista] :is(.fact, .info-box, .trust-grid article, .photo-panel, .photo-tips, .adoption-note) {
+  background: var(--verde-claro);
+  border-radius: var(--radio);
+}
+
+/* Formularios, solicitudes y administración */
+body[data-vista] :is(#publicationHeading, #adoptionList, #requestsList, #requestDetail, .delivery-heading, #adminPanel) > p {
+  max-width: 62ch;
+  color: var(--texto-secundario);
+  font-size: .9375rem;
+}
+
+[data-vista="publicar"] .page-title,
+[data-vista="adopciones"] .delivery-heading { padding-bottom: 18px; border-bottom: 1px solid var(--borde); }
+[data-vista="publicar"] .form-caption { border-bottom: 1px solid var(--borde); }
+[data-vista="publicar"] .photo-frame { background: var(--verde-salvia); border-radius: var(--radio); }
+[data-vista="publicar"] .plant-fields label > span { font-size: .875rem; color: var(--tinta); }
+[data-vista="publicar"] .plant-fields :is(input:not([type="radio"], [type="file"]), select, textarea),
+[data-vista="perfil"] .field, [data-vista="admin"] :is(#adminQuery, .metricas-controles select) {
+  background: var(--marfil);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--tinta);
+  font-size: .875rem;
+}
+
+[data-vista="publicar"] .plant-fields :is(input:not([type="radio"], [type="file"]), select) { min-height: 44px; }
+[data-vista="perfil"] .identity h2 { font-size: 1.5rem; }
+[data-vista="perfil"] .profile-avatar, [data-vista="perfil"] .topbar .back { background: var(--verde-salvia); color: var(--verde-bosque); }
+[data-vista="perfil"] .topbar h1 { color: #fff9e9; font-size: clamp(1.5rem, 3vw, 2.25rem); }
+
+[data-vista="adopciones"] .adoption-card { margin-block: 12px; }
+[data-vista="solicitudes"] .request-tabs a { font-size: .8125rem; }
+[data-vista="solicitudes"] :is(.request-card, .request-detail-card) blockquote { border-left: 3px solid #93aa84; font-size: .875rem; }
+
+body[data-vista] .request-state { background: #f5edd5; color: #633c14; font-size: .75rem; font-weight: 650; }
+body[data-vista] .request-state.accepted { background: var(--verde-salvia); color: var(--verde-bosque); }
+body[data-vista] .request-state.rejected { background: #f7e4dc; color: #783b29; }
+body[data-vista] :is(.request-tabs a.selected, .chat-item.selected, .message.mine, .admin-tabs .selected) {
+  background: var(--verde-salvia);
+  color: var(--verde-bosque);
+}
+
+[data-vista="mensajes"] :is(.inbox, .composer) { background: var(--verde-claro); border-color: var(--borde); }
+[data-vista="mensajes"] .inbox { border-radius: var(--radio); padding: 19px; }
+[data-vista="mensajes"] .inbox-heading { flex-wrap: wrap; }
+[data-vista="mensajes"] .inbox-heading h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+[data-vista="mensajes"] .message { color: var(--tinta); }
+[data-vista="admin"] th { background: var(--verde-claro); color: var(--verde-bosque); }
+[data-vista="admin"] td { border-color: var(--borde); }
+[data-vista="admin"] .metricas-indicadores dd { color: var(--verde-bosque); font-size: clamp(1.5rem, 3vw, 2.25rem); }
+
+@media (max-width: 980px) {
+  [data-vista="inicio"] .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-vista="inicio"] #exploreHero::before { left: 31%; }
+}
+
+@media (max-width: 767px) {
+  [data-vista="acceso"] .acceso-formulario,
+  [data-vista="recuperar"] .form-panel { order: -1; }
+
+  [data-vista="recuperar"] .recovery-card { grid-template-columns: minmax(0, 1fr); }
+  [data-vista="recuperar"] .form-panel { padding: 24px; }
+  [data-vista="inicio"] > header { padding-inline: 16px; }
+  [data-vista="inicio"] > main { padding: 16px 16px 40px; }
+  [data-vista="inicio"] #exploreHero { padding: 26px 25px 174px; border-radius: 21px; }
+  [data-vista="inicio"] #exploreHero::before {
+    inset: auto 0 0;
+    height: 182px;
+    background: linear-gradient(180deg, var(--bosque-noche), transparent 39%),
+      url('/views/invernadero.webp') 66% 55% / cover no-repeat;
+  }
+  [data-vista="inicio"] .search-panel { margin-inline: 8px; }
+}
+
+@media (max-width: 480px) {
+  [data-vista="inicio"] > header .brand { font-size: 1rem; gap: 6px; }
+  [data-vista="inicio"] > header .brand img { width: 30px; height: 30px; }
+  [data-vista="inicio"] > header .publish-link:not([aria-disabled="true"]) { padding-inline: 9px; font-size: .75rem; }
+  [data-vista="inicio"] > header nav :is(a, button) { min-height: 30px; padding-inline: 7px; font-size: .75rem; }
+  [data-vista="inicio"] .avatar { width: 32px; height: 32px; }
+  [data-vista="inicio"] #exploreHero h1 { font-size: clamp(2.25rem, 10vw, 3rem); }
+  [data-vista="inicio"] .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-vista="inicio"] .plant-grid { grid-template-columns: minmax(0, 1fr); }
+  [data-vista="inicio"] #search { font-size: .875rem; }
+}

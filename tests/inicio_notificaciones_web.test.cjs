@@ -50,3 +50,12 @@ test('marca con punto rojo una solicitud rechazada aunque no exista aviso separa
   s.el('notificationsNav').handlers.click({preventDefault(){}});
   assert.equal(s.el('notificationDot').hidden,true);
 });
+
+test('mantiene abierta la bandeja y muestra entregas si fallan las solicitudes',async()=>{
+  const s=setup(null,[{id_notificacion:42,tipo:'ADOPCION_COMPLETADA',leida:true,mensaje:'La entrega quedó confirmada.'}]);
+  s.el('notificationsNav').handlers.click({preventDefault(){}});
+  await tick();
+  assert.equal(s.el('notifications').hidden,false);
+  assert.match(s.el('notificationStatus').textContent,/solicitudes/);
+  assert.equal(s.el('deliveryNotifications').children.length,1);
+});

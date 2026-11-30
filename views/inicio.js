@@ -8,7 +8,7 @@ async function showAdminAccess(token){
 }
 let checkingSession = false;
 let loadingNotifications = false;
-let notificationsViewRequested = false;
+let notificationsViewRequested = window.location.hash === '#notifications';
 let unreadNotificationIds = [];
 let pendingStatusNotificationIds = [];
 let latestStatusRows = [];
@@ -152,12 +152,15 @@ async function loadAdoptionNotifications() {
     section.hidden = !notificationsViewRequested;
     if (visibleRows.length === 0) feed.append(Object.assign(document.createElement('p'),{className:'notification-empty',textContent:'Todavía no tienes solicitudes de adopción enviadas.'}));
     if (status) status.textContent = '';
-    await loadUnreadNotifications(token);
-    if (notificationsViewRequested) markStatusNotificationsRead();
   } catch (error) {
     if (status) status.textContent = error.message;
-    if (section) section.hidden = true;
-  } finally { loadingNotifications = false; }
+  } finally {
+    if (sessionStorage.getItem('token') === token) {
+      await loadUnreadNotifications(token);
+      if (notificationsViewRequested) markStatusNotificationsRead();
+    }
+    loadingNotifications = false;
+  }
 }
 window.loadAdoptionNotifications = loadAdoptionNotifications;
 const notificationRefresh = typeof setInterval === 'function' ? setInterval : null;
@@ -179,8 +182,7 @@ async function checkSession() {
   if (!token) { logout(); return; }
   checkingSession = true;
   homeElement('welcome').hidden = true;
-  notificationsViewRequested = false;
-  ['exploreShortcuts','exploreHero','exploreSearch','catalogue'].forEach(id => { if (homeElement(id)) homeElement(id).hidden = false; });
+  ['exploreShortcuts','exploreHero','exploreSearch','catalogue'].forEach(id => { if (homeElement(id)) homeElement(id).hidden = notificationsViewRequested; });
   homeElement('retry').hidden = true;
   homeElement('status').textContent = 'Comprobando tu sesión…';
   const controller = new AbortController();
@@ -200,6 +202,7 @@ async function checkSession() {
     homeElement('phone').textContent = 'Teléfono: ' + user.telefono;
     homeElement('status').textContent = '';
     homeElement('welcome').hidden = false;
+    if (notificationsViewRequested) showNotificationsView();
     showAdminAccess(token);
     if (window.loadPlantCatalog) window.loadPlantCatalog();
     if (window.loadAdoptionNotifications) window.loadAdoptionNotifications();

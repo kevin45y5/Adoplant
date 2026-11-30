@@ -4,15 +4,38 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Explorar plantas · PlantHaven</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/views/catalogo.css?v=3"><link rel="stylesheet" href="/views/inicio.css?v=2">
-<script src="/views/config.js" defer></script><script src="/views/catalogo.js?v=5" defer></script><script src="/views/inicio.js?v=6" defer></script>
+<link rel="stylesheet" href="/views/catalogo.css?v=3"><link rel="stylesheet" href="/views/inicio.css?v=3">
+<script src="/views/config.js" defer></script><script src="/views/catalogo.js?v=5" defer></script><script src="/views/inicio.js?v=7" defer></script>
+  <link rel="stylesheet" href="/views/tema.css?v=2">
+  <link rel="stylesheet" href="/views/modulos.css?v=2">
+  <link rel="stylesheet" href="/views/botones.css?v=2">
 </head>
-<body>
+<body data-vista="inicio">
 <header><a class="brand" href="/views/inicio.html"><img src="/views/icon.jpeg" alt="">PlantHaven</a><nav><a class="active" href="/views/inicio.html" id="homeNav">Inicio</a><a href="#catalogue" id="exploreNav">Explorar</a><a href="#notifications" id="notificationsNav">Notificaciones<span id="notificationDot" class="notification-dot" hidden aria-label="Tienes notificaciones nuevas"></span></a><a href="/views/solicitudes.html?tipo=recibidas">Solicitudes recibidas</a><button id="guideButton" class="nav-button">Guías de cuidado</button><a href="/views/mensajes.html">Mensajes</a><a href="/views/adopciones.html">Mis adopciones</a><a id="adminNav" href="/views/admin.html" hidden>Administración</a><a href="/views/mis-publicaciones.html">Mis publicaciones</a></nav><div class="header-actions"><a class="publish-link" href="/views/publicar.html">+ Publicar planta</a><span id="greeting"></span><button id="accountButton" class="avatar" aria-label="Mi perfil" title="Mi perfil">🌿</button></div></header>
 <main>
 <div id="sessionStatus"><p id="status" role="status">Comprobando tu sesión…</p><button id="retry" hidden>Reintentar conexión</button></div>
 <section id="welcome" hidden>
-<section id="notifications" class="notifications-section" hidden aria-labelledby="notificationsTitle"><div class="notifications-heading"><div><span class="eyebrow">♧ ACTUALIZACIONES DE ADOPCIÓN</span><h2 id="notificationsTitle">Notificaciones</h2><p>Revisa el estado de tus solicitudes y las novedades de tus adopciones.</p></div><a class="notifications-link" href="/views/solicitudes.html?tipo=enviadas">Ver mis solicitudes →</a></div><p id="notificationStatus" class="notification-status" role="status" aria-live="polite"></p><div id="notificationFeed" class="notification-feed"></div><div id="deliveryNotifications" class="notification-feed"></div></section>
+<section id="notifications" class="notifications-section" hidden aria-labelledby="notificationsTitle">
+  <div class="notifications-heading">
+    <div>
+      <span class="eyebrow">♧ ACTUALIZACIONES DE ADOPCIÓN</span>
+      <h2 id="notificationsTitle">Notificaciones</h2>
+      <p>Revisa el estado de tus solicitudes y las novedades de tus adopciones.</p>
+    </div>
+    <a class="notifications-link" href="/views/solicitudes.html?tipo=enviadas">Ver mis solicitudes →</a>
+  </div>
+  <p id="notificationStatus" class="notification-status" role="status" aria-live="polite"></p>
+  <div class="notifications-columns">
+    <section class="notifications-group" aria-labelledby="notificationRequestsTitle">
+      <h3 id="notificationRequestsTitle">Solicitudes enviadas</h3>
+      <div id="notificationFeed" class="notification-feed"></div>
+    </section>
+    <section class="notifications-group" aria-labelledby="notificationDeliveriesTitle">
+      <h3 id="notificationDeliveriesTitle">Entregas y adopciones</h3>
+      <div id="deliveryNotifications" class="notification-feed"></div>
+    </section>
+  </div>
+</section>
 <div class="requests-shortcuts" id="exploreShortcuts"><a href="/views/solicitudes.html?tipo=recibidas">▤ Solicitudes recibidas en mis plantas →</a><a href="/views/solicitudes.html?tipo=enviadas">Mis solicitudes enviadas →</a></div>
 <section class="hero" id="exploreHero"><span class="eyebrow">♧ TU COMUNIDAD DE ADOPCIÓN</span><h1>Encuentra tu próxima compañera verde</h1><p>Adopta con responsabilidad y conecta con quienes entregan un hogar para sus plantas.</p><span class="live">● Actualizado desde nuestra comunidad</span></section>
 <section class="search-panel" id="exploreSearch" aria-label="Buscar y filtrar plantas"><form id="searchForm"><span aria-hidden="true">⌕</span><input id="search" type="search" maxlength="100" placeholder="Buscar plantas por nombre, especie o cuidado…" aria-label="Buscar plantas"><button type="submit">Buscar</button></form><div class="filters"><label>♧ Tipo <select id="category"><option value="">Todas</option></select></label><label>↕ Tamaño <select id="size"><option value="">Todos los tamaños</option></select></label><label>☀ Luz <select id="light"><option value="">Cualquiera</option></select></label><label>♧ Cuidados <select id="care"><option value="">Cualquiera</option></select></label><label>⌖ Zona <select id="zone"><option value="">Todas</option></select></label><button id="clear" class="clear">Limpiar filtros</button></div><div class="search-note"><span>♡ Una nueva oportunidad empieza con una planta.</span><span id="filterCount"></span></div></section>
