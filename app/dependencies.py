@@ -14,22 +14,20 @@ from app.security import JWT_ALGORITHM, JWT_SECRET_KEY
 bearer = HTTPBearer(auto_error=False)
 
 
-def obtener_usuario_actual(
-    credenciales: HTTPAuthorizationCredentials | None = Depends(bearer),
-    db: Session = Depends(get_db),
-) -> Usuario:
+def usuario_por_token(token: str | None, db: Session) -> Usuario:
+    """Valida un JWT y devuelve su usuario; la usan HTTP y WebSocket."""
     error_autenticacion = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Token ausente, inválido o vencido",
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-    if credenciales is None:
+    if not token:
         raise error_autenticacion
 
     try:
         contenido = jwt.decode(
-            credenciales.credentials,
+            token,
             JWT_SECRET_KEY,
             algorithms=[JWT_ALGORITHM],
             options={"require": ["sub", "exp", "iat"]},
@@ -63,6 +61,15 @@ def obtener_usuario_actual(
         )
 
     return usuario
+
+
+def obtener_usuario_actual(
+    credenciales: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> Usuario:
+    return usuario_por_token(
+        credenciales.credentials if credenciales is not None else None, db
+    )
 
 
 def obtener_administrador_actual(

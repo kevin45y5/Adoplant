@@ -17,18 +17,27 @@ test('detener reemplaza actualizaciones del mismo remitente sin afectar al otro'
   const rows=[{id_mensaje:1,id_usuario:1,contenido:location.encode(point)},{id_mensaje:2,id_usuario:2,contenido:location.encode(point)},{id_mensaje:3,id_usuario:1,contenido:location.encode({kind:'stop',session:'one'})}];
   assert.deepEqual(location.latest(rows).map(r=>r.id_mensaje),[2,3]);
 });
-function setup(userId=2, sharedRows=[]){
-  const nodes=new Map(),sent=[],intervals=[],cleared=[];let success,failure,watchSuccess,watchCount=0;
+function setup(userId=2, sharedRows=[], conPush=false){
+  const nodes=new Map(),sent=[],intervals=[],cleared=[],calls=[],sockets=[];let success,failure,watchSuccess,watchCount=0;
+  class FakeWebSocket{
+    constructor(url){this.url=url;this.readyState=0;this.enviados=[];sockets.push(this);}
+    send(texto){this.enviados.push(texto);}
+    close(){this.readyState=3;}
+    abrir(){this.readyState=1;if(this.onopen)this.onopen();}
+    recibir(datos){if(this.onmessage)this.onmessage({data:JSON.stringify(datos)});}
+  }
   function node(){return {hidden:false,disabled:false,value:'',checked:false,children:[],handlers:{},scrollHeight:0,scrollTop:0,clientHeight:0,append(...n){for(const child of n){child.remove();child.parent=this;this.children.push(child)}},insertBefore(child,before){child.remove();child.parent=this;const index=before?this.children.indexOf(before):this.children.length;this.children.splice(index,0,child)},remove(){if(this.parent){const siblings=this.parent.children;siblings.splice(siblings.indexOf(this),1);this.parent=null;}},replaceChildren(...n){for(const child of [...this.children])child.remove();this.children=[];this.append(...n)},addEventListener(n,fn){this.handlers[n]=fn},showModal(){this.open=true},close(){this.open=false}};}
   const el=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);};
   const user={id_usuario:userId},chat={id_chat:8,id_planta:7},rows=sharedRows;
-  const context={ChatLocation:location,URL,URLSearchParams,AbortController,crypto:{randomUUID:()=> 'session-id'},Date,setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{intervals.push(fn);return intervals.length},clearInterval(){},document:{getElementById:el,createElement:node,visibilityState:'visible'},window:{ADOPPLANT_API_URL:'https://example.test/api',isSecureContext:true,location:{search:'?planta=7',replace(){}},addEventListener(){}},sessionStorage:{getItem:()=> 'token',removeItem(){}},navigator:{geolocation:{getCurrentPosition(fn,err){success=fn;failure=err},watchPosition(fn){watchSuccess=fn;watchCount++;return 77},clearWatch(id){cleared.push(id)}}},fetch:async(url,opts)=>{
+  const context={ChatLocation:location,URL,URLSearchParams,AbortController,crypto:{randomUUID:()=> 'session-id'},Date,setTimeout:()=>1,clearTimeout(){},setInterval:fn=>{intervals.push(fn);return intervals.length},clearInterval(){},document:{getElementById:el,createElement:node,visibilityState:'visible'},window:{ADOPPLANT_API_URL:'https://example.test/api',isSecureContext:true,location:{href:'https://example.test/views/mensajes.html',search:'?planta=7',replace(){}},addEventListener(){}},sessionStorage:{getItem:()=> 'token',removeItem(){}},navigator:{geolocation:{getCurrentPosition(fn,err){success=fn;failure=err},watchPosition(fn){watchSuccess=fn;watchCount++;return 77},clearWatch(id){cleared.push(id)}}},fetch:async(url,opts)=>{
+    calls.push(url);
     let data=url.endsWith('/usuarios/me')?user:url.endsWith('/chats')?(opts.method==='POST'?chat:[chat]):url.includes('/plantas/')?{nombre:'Monstera'}:{total:rows.length,mensajes:rows};
     if(url.endsWith('/mensajes')&&opts.method==='POST'){const contenido=JSON.parse(opts.body).contenido;sent.push({url,contenido});data={id_mensaje:rows.length+1,id_usuario:userId,contenido,fecha_hora:new Date().toISOString()};const ubicacion=location.decode(contenido);if(ubicacion){data.ubicacion=ubicacion;data.contenido='Ubicación compartida';}rows.push(data);}
     return {ok:true,status:200,json:async()=>data};
   }};
+  if(conPush)context.WebSocket=FakeWebSocket;
   vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../views/mensajes.js'),'utf8'),context);
-  return {el,sent,cleared,poll:()=>intervals[0](),update:()=>intervals[1](),move:(lat,lng)=>watchSuccess({coords:{latitude:lat,longitude:lng},timestamp:Date.now()}),watchCount:()=>watchCount,position:()=>success({coords:{latitude:13.7,longitude:-89.2,accuracy:20},timestamp:Date.now()}),deny:()=>failure({code:1})};
+  return {el,sent,cleared,calls,push:()=>sockets.at(-1),poll:()=>intervals[0](),update:()=>intervals[1](),move:(lat,lng)=>watchSuccess({coords:{latitude:lat,longitude:lng},timestamp:Date.now()}),watchCount:()=>watchCount,position:()=>success({coords:{latitude:13.7,longitude:-89.2,accuracy:20},timestamp:Date.now()}),deny:()=>failure({code:1})};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('solo comparte después de confirmar y detiene el GPS y el aviso del chat',async()=>{
@@ -102,4 +111,39 @@ test('consultar mensajes y recibir texto conserva el mapa adjunto sin recargarlo
   rows.push({id_mensaje:3,id_usuario:1,contenido:location.encode({...point,at:point.at+1000}),fecha_hora:new Date().toISOString()});
   s.poll();await tick();
   assert.equal(detached,0);assert.equal(sourceWrites,0);
+});
+
+test('el sondeo pide solo los mensajes nuevos con despues_de',async()=>{
+  const rows=[{id_mensaje:1,id_usuario:1,contenido:'Hola',fecha_hora:new Date().toISOString()}];
+  const s=setup(2,rows);await tick();
+  const antes=s.calls.filter(url=>url.includes('/mensajes?')).length;
+  s.poll();await tick();
+  const sondeos=s.calls.filter(url=>url.includes('/mensajes?')).slice(antes);
+  assert.equal(sondeos.length,1);
+  assert.match(sondeos[0],/despues_de=1/);
+  assert.doesNotMatch(sondeos[0],/pagina=2/);
+});
+
+test('el envío muestra el mensaje al instante y el sondeo no lo duplica',async()=>{
+  const s=setup(2,[]);await tick();
+  s.el('messageText').value='Voy en camino';
+  await s.el('messageForm').onsubmit({preventDefault(){}});
+  assert.equal(s.sent.length,1);
+  assert.equal(s.el('messageList').children.length,1);
+  assert.match(s.el('messageList').children[0].children[0].textContent,/Voy en camino/);
+  s.poll();await tick();
+  assert.equal(s.el('messageList').children.length,1);
+});
+
+test('un aviso del WebSocket actualiza el chat sin esperar al temporizador',async()=>{
+  const rows=[],s=setup(2,rows,true);await tick();
+  const socket=s.push();socket.abrir();
+  assert.equal(socket.url,'wss://example.test/api/ws/chats');
+  assert.equal(socket.enviados[0],'token');
+  assert.deepEqual(JSON.parse(socket.enviados[1]),{type:'suscribir',id_chat:8});
+  rows.push({id_mensaje:1,id_usuario:1,contenido:'Aviso push',fecha_hora:new Date().toISOString()});
+  const antes=s.calls.filter(url=>url.includes('/mensajes?')).length;
+  socket.recibir({type:'mensaje',id_chat:8,id_mensaje:1,id_usuario:1});await tick();
+  assert.match(s.el('messageList').children[0].children[0].textContent,/Aviso push/);
+  assert.equal(s.calls.filter(url=>url.includes('/mensajes?')).length,antes+1);
 });

@@ -27,6 +27,7 @@ from app.schemas import (
 
 from app.services.puntos_encuentro import adopcion_chat, exigir_en_proceso, respuesta_punto
 from app.services.chat_ubicacion import leer_ubicacion, texto_ubicacion
+from app.services.chat_push import chat_push
 
 router = APIRouter(prefix="/chats", tags=["Chat"])
 
@@ -267,6 +268,7 @@ def enviar_mensaje(
     db.add(mensaje)
     db.commit()
     db.refresh(mensaje)
+    chat_push.avisar(id_chat, mensaje.id_mensaje, usuario.id_usuario)
 
     return _respuesta_mensaje(mensaje, usuario, en_proceso=datos.tipo == "UBICACION")
 
