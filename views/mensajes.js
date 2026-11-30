@@ -120,6 +120,11 @@ chatEl('messageForm').onsubmit=async event=>{
     resetPoll();
   }catch(error){chatEl('chatStatus').textContent=error.message;}finally{busySend=false;chatEl('sendMessage').disabled=false;}
 };
+chatEl('messageText').addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  if (!event.repeat) chatEl('messageForm').requestSubmit();
+});
 function geoError(error){return error.code===1?'Permite el acceso a tu ubicación en el navegador para compartirla.':error.code===3?'No se pudo obtener la ubicación a tiempo. Intenta nuevamente.':'No se pudo obtener tu ubicación. Revisa el GPS del dispositivo.';}
 chatEl('openLocation').onclick=()=>{if(!currentChat)return;previewVersion++;previewPosition=null;chatEl('sendLocation').disabled=true;chatEl('locationStatus').textContent='';chatEl('liveOption').checked=false;chatEl('locationPreview').replaceChildren(chatNode('p','','Usa tu ubicación actual para ver el mapa.'));chatEl('locationDialog').showModal();};
 function closeLocation(){previewVersion++;chatEl('locationDialog').close();}

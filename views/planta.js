@@ -25,6 +25,57 @@ function updateAdoptionButton() {
   detailEl('requestAdoption').textContent = own ? 'Esta es tu publicación' : adoptionSent ? 'Solicitud enviada' : allowed ? 'Solicitar adopción →' : 'No disponible para solicitar';
   detailEl('adoptionNotice').textContent = own ? 'No puedes solicitar la adopción de una planta que tú publicaste.' : adoptionSent ? 'Tu solicitud está pendiente de respuesta de la persona donante.' : !allowed ? 'Esta planta no está disponible para nuevas solicitudes.' : '';
 }
+function renderPlantPhotos(plant) {
+  const candidates = Array.isArray(plant.fotografias) ? plant.fotografias : [];
+  const photos = [...new Set([...candidates, plant.fotografia_url].flatMap(source => {
+    try {
+      const url = new URL(source);
+      return ['http:', 'https:'].includes(url.protocol) ? [url.href] : [];
+    } catch (_) { return []; }
+  }))];
+  const img = detailEl('plantImage');
+  const caption = detailEl('plantPhotoCaption');
+  const gallery = detailEl('plantPhotoGallery');
+  const thumbnails = [];
+  const fallback = () => {
+    img.onerror = null;
+    img.src = '/views/icon.jpeg';
+    img.className = 'fallback';
+    img.alt = 'Fotografía no disponible';
+  };
+  function showPhoto(index) {
+    thumbnails.forEach((button, position) => {
+      button.setAttribute('aria-pressed', String(position === index));
+    });
+    caption.textContent = photos.length > 1
+      ? 'Foto ' + (index + 1) + ' de ' + photos.length
+      : photos.length ? 'Fotografía de la publicación' : 'Sin fotografía';
+    if (!photos.length) { fallback(); return; }
+    img.onerror = fallback;
+    img.alt = photos.length > 1 ? plant.nombre + ', ' + caption.textContent : plant.nombre;
+    img.className = photos.length > 1 ? 'gallery-photo' : '';
+    img.src = photos[index];
+  }
+  if (photos.length > 1) {
+    photos.forEach((source, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Ver foto ' + (index + 1));
+      button.setAttribute('aria-controls', 'plantImage');
+      const thumb = document.createElement('img');
+      thumb.alt = '';
+      thumb.loading = 'lazy';
+      thumb.onerror = () => { thumb.onerror = null; thumb.src = '/views/icon.jpeg'; };
+      thumb.src = source;
+      button.append(thumb);
+      button.addEventListener('click', () => showPhoto(index));
+      thumbnails.push(button);
+    });
+  }
+  gallery.replaceChildren(...thumbnails);
+  gallery.hidden = thumbnails.length === 0;
+  showPhoto(0);
+}
 function renderPlant() {
   const p = detailPlant;
   detailEl('plantTitle').textContent=p.nombre;document.title=p.nombre+' · PlantHaven';
@@ -32,10 +83,7 @@ function renderPlant() {
   detailEl('plantRef').textContent='REF. PH-'+p.id_planta;
   const state = p.estado_planta === 'DISPONIBLE' ? '● Disponible para adopción' : p.estado_planta === 'ADOPTADA' ? 'Adoptada' : 'Adopción en proceso';
   detailEl('plantState').textContent=detailEl('photoState').textContent=state;
-  const img=detailEl('plantImage');img.alt=p.nombre;img.className='';
-  const fallback=()=>{img.onerror=null;img.src='/views/icon.jpeg';img.className='fallback';img.alt='Fotografía no disponible';};
-  img.onerror=fallback;
-  try {const url=new URL(p.fotografia_url);if(!['http:','https:'].includes(url.protocol))throw new Error();img.src=url.href;}catch(_){fallback();}
+  renderPlantPhotos(p);
   detailEl('plantFacts').replaceChildren();
   [['Tipo',p.categoria?.nombre],['Tamaño',p.tamano],['Luz',p.necesidad_luz],['Cuidado',p.nivel_cuidado],['Salud',p.estado_salud],['Zona',p.ubicacion]].forEach(([label,value])=>{const box=document.createElement('div'),title=document.createElement('small'),text=document.createElement('strong');box.className='fact';title.textContent=label;text.textContent=value || 'No especificado';box.append(title,text);detailEl('plantFacts').append(box);});
   detailEl('plantDescription').textContent=p.descripcion || 'La persona donante no añadió una descripción.';
