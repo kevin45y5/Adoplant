@@ -11,23 +11,35 @@ function plantPhoto(p) {
   const fallback = () => { img.onerror = null; img.src = '/views/icon.jpeg'; img.className = 'fallback'; img.alt = 'Fotografía no disponible'; };
   img.onerror = fallback; if (!valid) fallback(); return img;
 }
-function renderCatalog() {
+function renderCatalog(reorder = false) {
   const search = normalize(catalogEl('search').value);
   const filtered = plants.filter(p => normalize([p.nombre,p.descripcion,filterFields.category(p),p.nivel_cuidado].join(' ')).includes(search) && Object.entries(filterFields).every(([id, get]) => !catalogEl(id).value || get(p) === catalogEl(id).value));
-  catalogEl('plantGrid').replaceChildren();
-  filtered.slice(0, visibleCount).forEach(p => {
-    const card = node('article', 'plant-card'); const photo = node('div', 'photo-wrap'); photo.append(plantPhoto(p), node('span', 'available', '● Disponible para adopción'));
+  const grid = catalogEl('plantGrid');
+  const motion = window.plantMotion;
+  const positions = reorder ? motion?.cardPositions(grid.children) : null;
+  const cards = filtered.slice(0, visibleCount).map(p => {
+    const card = node('article', 'plant-card');
+    card.id = 'plant-' + p.id_planta;
+    const photo = node('div', 'photo-wrap');
+    const image = plantPhoto(p);
+    photo.append(image, node('span', 'available', '● Disponible para adopción'));
     const body = node('div','card-body'); body.append(node('span','category',filterFields.category(p) || 'Tu próxima compañera'),node('h3','',p.nombre));
     const traits = node('div','traits'); [ ['↕',p.tamano],['☀',p.necesidad_luz],['♧',p.nivel_cuidado] ].forEach(([icon,value]) => traits.append(node('div','trait',icon + ' ' + (value || 'No especificado'))));
-    const button = node('button','detail-button','Ver detalles →'); button.addEventListener('click', () => showPlant(p.id_planta));
-    body.append(traits,node('p','zone','⌖ ' + (p.ubicacion || 'Ubicación por consultar')),button);card.append(photo,body);catalogEl('plantGrid').append(card);
+    const button = node('button','detail-button','Ver detalles →');
+    button.addEventListener('click', () => showPlant(p.id_planta, image));
+    body.append(traits,node('p','zone','⌖ ' + (p.ubicacion || 'Ubicación por consultar')),button);
+    card.append(photo,body);
+    return card;
   });
+  grid.replaceChildren(...cards);
   catalogEl('total').textContent = filtered.length + ' plantas disponibles';
   catalogEl('shown').textContent = 'Mostrando ' + Math.min(visibleCount,filtered.length) + ' de ' + filtered.length + ' plantas';
   catalogEl('loadMore').hidden = visibleCount >= filtered.length;
   catalogEl('catalogStatus').textContent = filtered.length ? '' : 'No encontramos plantas con estos filtros. Prueba otra búsqueda.';
   const count = Object.keys(filterFields).filter(id => catalogEl(id).value).length + (search ? 1 : 0);
   catalogEl('filterCount').textContent = count ? count + ' filtros activos' : '';
+  if (positions) motion.moveCards(cards, positions);
+  motion?.watchCards(cards);
 }
 async function apiRead(path, token) {
   const controller = new AbortController(); const timer = setTimeout(() => controller.abort(),60000);
@@ -60,13 +72,18 @@ window.loadPlantCatalog = async function() {
   } catch(error) {catalogEl('catalogStatus').textContent = error.name === 'AbortError' ? 'El servidor está tardando. Vuelve a intentarlo.' : error.message;catalogEl('retryCatalog').hidden=false;}
   finally {catalogLoading=false;}
 };
-async function showPlant(id) {
+function showPlant(id, photo) {
+  window.plantMotion?.rememberPhoto(id, photo);
   window.location.href = '/views/planta.html?id=' + encodeURIComponent(id);
 }
-Object.keys(filterFields).forEach(id=>catalogEl(id).addEventListener('change',()=>{visibleCount=9;renderCatalog();}));
-catalogEl('searchForm').addEventListener('submit',event=>{event.preventDefault();visibleCount=9;renderCatalog();});
-catalogEl('search').addEventListener('input',()=>{visibleCount=9;renderCatalog();});
-catalogEl('clear').addEventListener('click',()=>{Object.keys(filterFields).forEach(id=>catalogEl(id).value='');catalogEl('search').value='';visibleCount=9;renderCatalog();});
+function renderFilteredCatalog() {
+  visibleCount = 9;
+  renderCatalog(true);
+}
+Object.keys(filterFields).forEach(id=>catalogEl(id).addEventListener('change',renderFilteredCatalog));
+catalogEl('searchForm').addEventListener('submit',event=>{event.preventDefault();renderFilteredCatalog();});
+catalogEl('search').addEventListener('input',renderFilteredCatalog);
+catalogEl('clear').addEventListener('click',()=>{Object.keys(filterFields).forEach(id=>catalogEl(id).value='');catalogEl('search').value='';renderFilteredCatalog();});
 catalogEl('loadMore').addEventListener('click',()=>{visibleCount+=9;renderCatalog();});
 catalogEl('retryCatalog').addEventListener('click',()=>window.loadPlantCatalog());
 catalogEl('accountButton').addEventListener('click',()=>{window.location.href='/views/perfil.html';});

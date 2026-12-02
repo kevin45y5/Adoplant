@@ -34,9 +34,16 @@ function renderPlantPhotos(plant) {
     } catch (_) { return []; }
   }))];
   const img = detailEl('plantImage');
+  const frame = detailEl('plantPhotoFrame');
   const caption = detailEl('plantPhotoCaption');
   const gallery = detailEl('plantPhotoGallery');
+  const motion = window.plantMotion;
   const thumbnails = [];
+  let selected = -1;
+  let pointer;
+  let stopEntrance;
+  let slide;
+
   const fallback = () => {
     img.onerror = null;
     img.src = '/views/icon.jpeg';
@@ -44,6 +51,11 @@ function renderPlantPhotos(plant) {
     img.alt = 'Fotografía no disponible';
   };
   function showPhoto(index) {
+    if (index === selected || index < 0 || (index > 0 && index >= photos.length)) return;
+    const previous = selected;
+    selected = index;
+    stopEntrance?.();
+    slide?.cancel();
     thumbnails.forEach((button, position) => {
       button.setAttribute('aria-pressed', String(position === index));
     });
@@ -55,7 +67,36 @@ function renderPlantPhotos(plant) {
     img.alt = photos.length > 1 ? plant.nombre + ', ' + caption.textContent : plant.nombre;
     img.className = photos.length > 1 ? 'gallery-photo' : '';
     img.src = photos[index];
+    if (previous >= 0 && motion && img.decode) {
+      img.decode().then(() => {
+        if (selected === index && img.src === photos[index]) {
+          slide = motion.slidePhoto(img, Math.sign(index - previous));
+        }
+      }).catch(() => {});
+    }
   }
+
+  const swipe = photos.length > 1;
+  frame.setAttribute('data-swipe', String(swipe));
+  frame.tabIndex = swipe ? 0 : -1;
+  frame.onkeydown = swipe ? event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    showPhoto(selected + (event.key === 'ArrowLeft' ? -1 : 1));
+  } : null;
+  frame.onpointerdown = swipe ? event => {
+    if (event.isPrimary === false || event.button !== 0) return;
+    pointer = {id: event.pointerId, x: event.clientX, y: event.clientY};
+    frame.setPointerCapture?.(event.pointerId);
+  } : null;
+  frame.onpointerup = swipe ? event => {
+    if (!pointer || pointer.id !== event.pointerId) return;
+    const x = event.clientX - pointer.x, y = event.clientY - pointer.y;
+    pointer = null;
+    if (Math.abs(x) < 36 || Math.abs(x) <= Math.abs(y) * 1.35) return;
+    showPhoto(selected + (x < 0 ? 1 : -1));
+  } : null;
+  frame.onpointercancel = frame.onlostpointercapture = () => { pointer = null; };
   if (photos.length > 1) {
     photos.forEach((source, index) => {
       const button = document.createElement('button');
@@ -75,6 +116,7 @@ function renderPlantPhotos(plant) {
   gallery.replaceChildren(...thumbnails);
   gallery.hidden = thumbnails.length === 0;
   showPhoto(0);
+  stopEntrance = motion?.expandPhoto(plant.id_planta, img, frame);
 }
 function renderPlant() {
   const p = detailPlant;
