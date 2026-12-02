@@ -1,6 +1,7 @@
 'use strict';
 const catalogEl = id => document.getElementById(id);
 let plants = [], visibleCount = 9, catalogLoading = false;
+const plantCards = new WeakMap();
 const filterFields = {category: p => p.categoria?.nombre || p.categoria?.nombre_categoria || '', size: p => p.tamano, light: p => p.necesidad_luz, care: p => p.nivel_cuidado, zone: p => p.ubicacion};
 const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function node(tag, className, text) { const n = document.createElement(tag); n.className = className; if (text !== undefined) n.textContent = text; return n; }
@@ -16,8 +17,10 @@ function renderCatalog(reorder = false) {
   const filtered = plants.filter(p => normalize([p.nombre,p.descripcion,filterFields.category(p),p.nivel_cuidado].join(' ')).includes(search) && Object.entries(filterFields).every(([id, get]) => !catalogEl(id).value || get(p) === catalogEl(id).value));
   const grid = catalogEl('plantGrid');
   const motion = window.plantMotion;
-  const positions = reorder ? motion?.cardPositions(grid.children) : null;
+  const positions = reorder ? motion?.captureCards(grid.children) : null;
   const cards = filtered.slice(0, visibleCount).map(p => {
+    const existing = plantCards.get(p);
+    if (existing) return existing;
     const card = node('article', 'plant-card');
     card.id = 'plant-' + p.id_planta;
     const photo = node('div', 'photo-wrap');
@@ -29,6 +32,7 @@ function renderCatalog(reorder = false) {
     button.addEventListener('click', () => showPlant(p.id_planta, image));
     body.append(traits,node('p','zone','⌖ ' + (p.ubicacion || 'Ubicación por consultar')),button);
     card.append(photo,body);
+    plantCards.set(p, card);
     return card;
   });
   grid.replaceChildren(...cards);

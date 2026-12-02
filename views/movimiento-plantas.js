@@ -5,6 +5,8 @@ window.plantMotion = (() => {
   const easing = 'cubic-bezier(.22, .61, .36, 1)';
   const navigationKey = 'plantPhotoTransition';
   const revealed = new Set();
+  const cardAnimations = new WeakMap();
+  const exits = new Map();
   let observer;
 
   function animate(element, frames, duration) {
@@ -19,8 +21,7 @@ window.plantMotion = (() => {
       for (const {target, isIntersecting} of entries) {
         if (!isIntersecting || !target.isConnected) continue;
         observer.unobserve(target);
-        revealed.add(target.id);
-        animate(target, [{opacity: .68, translate: '0 9px'}, {opacity: 1, translate: '0 0'}], 240);
+        revealCard(target);
       }
     }, {threshold: .12});
     for (const card of cards) {
@@ -28,30 +29,70 @@ window.plantMotion = (() => {
     }
   }
 
+  function revealCard(card) {
+    revealed.add(card.id);
+    cardAnimations.set(card, animate(card, [
+      {opacity: .35, translate: '0 8px'},
+      {opacity: 1, translate: '0 0'},
+    ], 240));
+  }
+
   function visibleRect(rect) {
     return rect.width > 0 && rect.height > 0 &&
       rect.bottom > 0 && rect.top < window.innerHeight;
   }
 
-  function cardPositions(cards) {
-    const positions = new Map();
-    if (preference.matches) return positions;
+  function captureCards(cards) {
+    if (preference.matches || typeof Element.prototype.animate !== 'function') return null;
+    const previous = new Map();
     for (const card of cards) {
       const rect = card.getBoundingClientRect();
-      if (visibleRect(rect)) positions.set(card.id, rect);
+      if (visibleRect(rect)) previous.set(card.id, {card, rect, opacity: getComputedStyle(card).opacity});
     }
-    return positions;
+    return previous;
   }
 
-  function moveCards(cards, positions) {
-    if (!positions.size || preference.matches) return;
-    const destinations = cardPositions(cards);
+  function moveCards(cards, previous) {
+    if (preference.matches) return;
     for (const card of cards) {
-      const start = positions.get(card.id), end = destinations.get(card.id);
-      if (!start || !end) continue;
-      const x = start.left - end.left, y = start.top - end.top;
-      if (Math.abs(x) + Math.abs(y) < 2) continue;
-      animate(card, [{transform: 'translate(' + x + 'px,' + y + 'px)'}, {transform: 'none'}], 280);
+      exits.get(card.id)?.();
+      cardAnimations.get(card)?.cancel();
+    }
+    const destinations = cards.map(card => ({card, rect: card.getBoundingClientRect()}));
+    for (const {card, rect} of destinations) {
+      const start = previous.get(card.id);
+      previous.delete(card.id);
+      if (!start) {
+        if (visibleRect(rect)) revealCard(card);
+        continue;
+      }
+      const x = start.rect.left - rect.left, y = start.rect.top - rect.top;
+      if (Math.abs(x) + Math.abs(y) < 2 && Number(start.opacity) === 1) continue;
+      revealed.add(card.id);
+      cardAnimations.set(card, animate(card, [
+        {opacity: start.opacity, transform: 'translate(' + x + 'px,' + y + 'px)'},
+        {opacity: 1, transform: 'none'},
+      ], 280));
+    }
+    for (const [id, {card, rect, opacity}] of previous) {
+      const copy = card.cloneNode(true);
+      copy.removeAttribute('id');
+      copy.inert = true;
+      copy.setAttribute('aria-hidden', 'true');
+      Object.assign(copy.style, {
+        position: 'fixed', pointerEvents: 'none', zIndex: '1', margin: '0',
+        left: rect.left + 'px', top: rect.top + 'px',
+        width: rect.width + 'px', height: rect.height + 'px',
+      });
+      document.body.append(copy);
+      const exit = animate(copy, [{opacity, translate: '0 0'}, {opacity: 0, translate: '0 -6px'}], 180);
+      const cleanup = () => {
+        copy.remove();
+        if (exits.get(id) === cleanup) exits.delete(id);
+      };
+      if (!exit) { cleanup(); continue; }
+      exits.set(id, cleanup);
+      exit.finished.then(cleanup, cleanup);
     }
   }
 
@@ -137,5 +178,5 @@ window.plantMotion = (() => {
     ], 230);
   }
 
-  return {watchCards, cardPositions, moveCards, rememberPhoto, expandPhoto, slidePhoto};
+  return {watchCards, captureCards, moveCards, rememberPhoto, expandPhoto, slidePhoto};
 })();
