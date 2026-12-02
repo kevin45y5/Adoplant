@@ -204,3 +204,8 @@
 }
 
 @media(max-width:1100px){header{height:auto;min-height:78px;flex-wrap:wrap;padding:18px 22px;gap:16px}header nav{flex-wrap:wrap;gap:14px}}@media(max-width:620px){header:has(.publish-link) nav{display:flex;order:3;width:100%;justify-content:space-between}header nav>a{font-size:10px}header nav .nav-button{display:none}}
+
+.requests-shortcuts .small-screen-guide { display: none; }
+@media (max-width: 620px) {
+  .requests-shortcuts .small-screen-guide { display: inline; }
+}

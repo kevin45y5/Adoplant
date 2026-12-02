@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Guías de cuidado · PlantHaven</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/views/catalogo.css?v=3">
+  <link rel="stylesheet" href="/views/tema.css?v=2">
+  <link rel="stylesheet" href="/views/modulos.css?v=2">
+  <link rel="stylesheet" href="/views/botones.css?v=2">
+  <link rel="stylesheet" href="/views/guias.css?v=1">
+  <script src="/views/config.js" defer></script>
+  <script src="/views/guias.js?v=1" defer></script>
+</head>
+<body data-vista="guias" class="pantalla">
+  <header>
+    <a class="brand" href="/views/inicio.html"><img src="/views/icon.jpeg" alt="">PlantHaven</a>
+    <nav aria-label="Navegación principal">
+      <a href="/views/inicio.html">Inicio</a>
+      <a href="/views/inicio.html#catalogue">Explorar plantas</a>
+      <a class="active" aria-current="page" href="/views/guias.html">Guías de cuidado</a>
+      <a href="/views/mensajes.html">Mensajes</a>
+    </nav>
+  </header>
+  <main id="guideLibrary" hidden>
+    <section class="module-hero guide-hero" aria-labelledby="libraryTitle">
+      <h1 id="libraryTitle">Guías de cuidado</h1>
+      <p>Encuentra cómo cuidar la planta que recibiste y comparte lo que has aprendido con la comunidad.</p>
+      <button type="button" id="openGuideForm">Compartir un cuidado</button>
+    </section>
+
+    <form id="guideFilters" class="guide-filters" aria-label="Filtrar guías">
+      <label class="guide-search">Buscar
+        <input id="guideSearch" name="q" type="search" maxlength="110" placeholder="Ej. monstera o riego">
+      </label>
+      <label>Tipo
+        <select name="tipo">
+          <option value="">Todos</option>
+          <option value="guia">Guías</option>
+          <option value="consejo">Consejos</option>
+        </select>
+      </label>
+      <label>Publicado por
+        <select name="origen">
+          <option value="">Todos</option>
+          <option value="equipo">Equipo PlantHaven</option>
+          <option value="comunidad">Comunidad</option>
+        </select>
+      </label>
+      <button class="primary" type="submit">Buscar</button>
+      <button class="guide-plain" id="clearGuideFilters" type="button">Limpiar</button>
+    </form>
+
+    <p id="guideFeedback" class="guide-feedback" role="status"></p>
+    <p id="guideStatus" class="guide-status" role="status"></p>
+    <div id="guideCards" class="guide-grid"></div>
+    <button class="guide-plain guide-more" type="button" id="moreGuides" hidden>Cargar más</button>
+  </main>
+  <footer><span class="brand">PlantHaven</span></footer>
+
+  <dialog class="guide-dialog" id="guidePublisher" aria-labelledby="guideFormTitle">
+    <form id="guideForm">
+      <div class="guide-dialog-heading">
+        <h2 id="guideFormTitle">Compartir un cuidado</h2>
+        <button class="guide-plain" type="button" id="cancelGuide" aria-label="Cerrar formulario">×</button>
+      </div>
+      <div class="guide-fields">
+        <label>Tipo de publicación
+          <select name="tipo" id="guideType">
+            <option value="consejo">Consejo breve</option>
+            <option value="guia">Guía por planta</option>
+          </select>
+        </label>
+        <label>Título
+          <input name="titulo" minlength="4" maxlength="110" required>
+        </label>
+        <label>Nombre de la planta <small id="plantOptional">(opcional)</small>
+          <input name="planta" maxlength="100">
+        </label>
+        <div class="guide-care-fields" id="guideCareFields" hidden>
+          <label>Luz<input name="luz" maxlength="240"></label>
+          <label>Riego<input name="riego" maxlength="240"></label>
+          <label>Sustrato y drenaje<input name="sustrato" maxlength="240"></label>
+        </div>
+        <label>Qué recomiendas
+          <textarea name="contenido" rows="4" minlength="20" maxlength="3000" required></textarea>
+        </label>
+        <label>Enlace a una fuente <small>(opcional)</small>
+          <input name="fuente" type="url" maxlength="500" placeholder="https://…">
+        </label>
+        <label class="guide-official" id="officialOption" hidden>
+          <input type="checkbox" id="officialGuide"> Publicar como Equipo PlantHaven
+        </label>
+      </div>
+      <p id="guideFormStatus" class="guide-status" role="status"></p>
+      <button type="submit" class="primary" id="publishGuide">Publicar</button>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -70,5 +70,4 @@ catalogEl('clear').addEventListener('click',()=>{Object.keys(filterFields).forEa
 catalogEl('loadMore').addEventListener('click',()=>{visibleCount+=9;renderCatalog();});
 catalogEl('retryCatalog').addEventListener('click',()=>window.loadPlantCatalog());
 catalogEl('accountButton').addEventListener('click',()=>{window.location.href='/views/perfil.html';});
-catalogEl('guideButton').addEventListener('click',()=>catalogEl('guide').showModal());
 document.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>catalogEl(button.dataset.close).close()));

@@ -118,6 +118,25 @@ class Usuario(Base):
     )
 
 
+class GuiaCuidado(Base):
+    __tablename__ = "guia_cuidado"
+    __table_args__ = {"schema": "public"}
+
+    id_guia = Column(Integer, primary_key=True)
+    id_autor = Column(Integer, ForeignKey("public.usuario.id_usuario", ondelete="SET NULL"))
+    oficial = Column(Boolean, nullable=False, server_default=text("false"))
+    tipo = Column(String(10), nullable=False)
+    titulo = Column(String(110), nullable=False)
+    planta = Column(String(100))
+    luz = Column(String(240))
+    riego = Column(String(240))
+    sustrato = Column(String(240))
+    contenido = Column(Text, nullable=False)
+    fuente = Column(String(500))
+    fecha_publicacion = Column(DateTime(timezone=True), nullable=False,
+                               server_default=text("CURRENT_TIMESTAMP"))
+
+
 class RecuperacionContrasena(Base):
     __tablename__ = "recuperacion_contrasena"
     __table_args__ = {"schema": "public"}

@@ -79,6 +79,7 @@ function renderPlantPhotos(plant) {
 function renderPlant() {
   const p = detailPlant;
   detailEl('plantTitle').textContent=p.nombre;document.title=p.nombre+' · PlantHaven';
+  detailEl('plantCareGuide').href = '/views/guias.html?q=' + encodeURIComponent(p.nombre);
   detailEl('plantType').textContent=p.categoria?.nombre || 'Planta en adopción';
   detailEl('plantRef').textContent='REF. PH-'+p.id_planta;
   const state = p.estado_planta === 'DISPONIBLE' ? '● Disponible para adopción' : p.estado_planta === 'ADOPTADA' ? 'Adoptada' : 'Adopción en proceso';
