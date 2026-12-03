@@ -24,12 +24,11 @@ function renderCatalog(reorder = false) {
     const card = node('article', 'plant-card');
     card.id = 'plant-' + p.id_planta;
     const photo = node('div', 'photo-wrap');
-    const image = plantPhoto(p);
-    photo.append(image, node('span', 'available', '● Disponible para adopción'));
+    photo.append(plantPhoto(p), node('span', 'available', '● Disponible para adopción'));
     const body = node('div','card-body'); body.append(node('span','category',filterFields.category(p) || 'Tu próxima compañera'),node('h3','',p.nombre));
     const traits = node('div','traits'); [ ['↕',p.tamano],['☀',p.necesidad_luz],['♧',p.nivel_cuidado] ].forEach(([icon,value]) => traits.append(node('div','trait',icon + ' ' + (value || 'No especificado'))));
     const button = node('button','detail-button','Ver detalles →');
-    button.addEventListener('click', () => showPlant(p.id_planta, image));
+    button.addEventListener('click', () => showPlant(p.id_planta));
     body.append(traits,node('p','zone','⌖ ' + (p.ubicacion || 'Ubicación por consultar')),button);
     card.append(photo,body);
     plantCards.set(p, card);
@@ -76,8 +75,8 @@ window.loadPlantCatalog = async function() {
   } catch(error) {catalogEl('catalogStatus').textContent = error.name === 'AbortError' ? 'El servidor está tardando. Vuelve a intentarlo.' : error.message;catalogEl('retryCatalog').hidden=false;}
   finally {catalogLoading=false;}
 };
-function showPlant(id, photo) {
-  window.plantMotion?.rememberPhoto(id, photo);
+function showPlant(id) {
+  window.plantMotion?.rememberPhoto(id);
   window.location.href = '/views/planta.html?id=' + encodeURIComponent(id);
 }
 function renderFilteredCatalog() {

@@ -1,6 +1,7 @@
 'use strict';
 const detailEl = id => document.getElementById(id);
 let detailPlant = null, detailUser = null, sendingAdoption = false, adoptionSent = false;
+let adoptionCheck = 'pending';
 function canAdopt(plant, user) {
   return Boolean(plant && user && Number(plant.id_usuario) !== Number(user.id_usuario) && plant.estado_planta === 'DISPONIBLE' && plant.visible === true && !plant.eliminada && plant.puede_solicitar === true);
 }
@@ -18,12 +19,24 @@ async function detailRequest(path, options = {}) {
   } catch(error) { if(error.name === 'AbortError') throw new Error('El servidor tardó demasiado. Vuelve a consultar el estado antes de reintentar.'); throw error; }
   finally {clearTimeout(timer);}
 }
+function mayRequestAdoption() {
+  return adoptionCheck === 'ready' && !adoptionSent && canAdopt(detailPlant, detailUser);
+}
+
 function updateAdoptionButton() {
+  const button = detailEl('requestAdoption');
+  const notice = detailEl('adoptionNotice');
+  if (canAdopt(detailPlant, detailUser) && adoptionCheck !== 'ready') {
+    button.disabled = true;
+    button.textContent = adoptionCheck === 'pending' ? 'Comprobando disponibilidad…' : 'Disponibilidad por comprobar';
+    notice.textContent = adoptionCheck === 'failed' ? 'Reintenta la consulta para poder solicitar la adopción.' : '';
+    return;
+  }
   const own = detailPlant && detailUser && Number(detailPlant.id_usuario) === Number(detailUser.id_usuario);
-  const allowed = canAdopt(detailPlant, detailUser) && !adoptionSent;
-  detailEl('requestAdoption').disabled = !allowed;
-  detailEl('requestAdoption').textContent = own ? 'Esta es tu publicación' : adoptionSent ? 'Solicitud enviada' : allowed ? 'Solicitar adopción →' : 'No disponible para solicitar';
-  detailEl('adoptionNotice').textContent = own ? 'No puedes solicitar la adopción de una planta que tú publicaste.' : adoptionSent ? 'Tu solicitud está pendiente de respuesta de la persona donante.' : !allowed ? 'Esta planta no está disponible para nuevas solicitudes.' : '';
+  const allowed = mayRequestAdoption();
+  button.disabled = !allowed;
+  button.textContent = own ? 'Esta es tu publicación' : adoptionSent ? 'Solicitud enviada' : allowed ? 'Solicitar adopción →' : 'No disponible para solicitar';
+  notice.textContent = own ? 'No puedes solicitar la adopción de una planta que tú publicaste.' : adoptionSent ? 'Tu solicitud está pendiente de respuesta de la persona donante.' : !allowed ? 'Esta planta no está disponible para nuevas solicitudes.' : '';
 }
 function renderPlantPhotos(plant) {
   const candidates = Array.isArray(plant.fotografias) ? plant.fotografias : [];
@@ -116,7 +129,7 @@ function renderPlantPhotos(plant) {
   gallery.replaceChildren(...thumbnails);
   gallery.hidden = thumbnails.length === 0;
   showPhoto(0);
-  stopEntrance = motion?.expandPhoto(plant.id_planta, img, frame);
+  if (photos.length) stopEntrance = motion?.expandPhoto(plant.id_planta, img);
 }
 function renderPlant() {
   const p = detailPlant;
@@ -139,16 +152,31 @@ async function loadPlantDetail() {
   try {
     const id=new URLSearchParams(window.location.search).get('id');
     if(!/^[1-9][0-9]*$/.test(id || ''))throw new Error('La publicación no es válida. Vuelve al catálogo y selecciona una planta.');
-    detailUser=await detailRequest('/usuarios/me');detailPlant=await detailRequest('/plantas/'+id);adoptionSent=false;
-    if(canAdopt(detailPlant,detailUser)) {const pending=await detailRequest('/solicitudes?tipo=enviadas&estado=PENDIENTE&id_planta='+id+'&limite=1');adoptionSent=Array.isArray(pending)&&pending.length>0;}
+    [detailUser, detailPlant] = await Promise.all([detailRequest('/usuarios/me'), detailRequest('/plantas/' + id)]);
+    adoptionSent = false;
+    adoptionCheck = canAdopt(detailPlant, detailUser) ? 'pending' : 'ready';
     renderPlant();detailEl('plantDetail').hidden=false;detailEl('detailStatus').textContent='';
-  }catch(error){detailEl('detailStatus').textContent=error.message;detailEl('retryDetail').hidden=false;}
+    if (adoptionCheck === 'pending') {
+      const pending = await detailRequest('/solicitudes?tipo=enviadas&estado=PENDIENTE&id_planta=' + id + '&limite=1');
+      if (!Array.isArray(pending)) throw new Error('No se pudo comprobar si ya enviaste una solicitud.');
+      adoptionSent = pending.length > 0;
+      adoptionCheck = 'ready';
+      updateAdoptionButton();
+    }
+  } catch (error) {
+    if (!detailEl('plantDetail').hidden) {
+      adoptionCheck = 'failed';
+      updateAdoptionButton();
+    }
+    detailEl('detailStatus').textContent = error.message;
+    detailEl('retryDetail').hidden = false;
+  }
 }
-detailEl('requestAdoption').addEventListener('click',()=>{if(!canAdopt(detailPlant,detailUser)||adoptionSent)return;detailEl('requestStatus').textContent='';detailEl('adoptionDialog').showModal();});
+detailEl('requestAdoption').addEventListener('click',()=>{if(!mayRequestAdoption())return;detailEl('requestStatus').textContent='';detailEl('adoptionDialog').showModal();});
 detailEl('closeAdoption').addEventListener('click',()=>{if(!sendingAdoption)detailEl('adoptionDialog').close();});
 detailEl('adoptionDialog').addEventListener('cancel',event=>{if(sendingAdoption)event.preventDefault();});
 detailEl('adoptionForm').addEventListener('submit',async event=>{
-  event.preventDefault();if(sendingAdoption||adoptionSent||!canAdopt(detailPlant,detailUser)||!event.currentTarget.reportValidity())return;
+  event.preventDefault();if(sendingAdoption||!mayRequestAdoption()||!event.currentTarget.reportValidity())return;
   const message=detailEl('adoptionMessage').value.trim();if(!message){detailEl('requestStatus').textContent='Escribe un mensaje para la persona donante.';return;}
   sendingAdoption=true;detailEl('sendAdoption').disabled=true;detailEl('requestStatus').className='';detailEl('requestStatus').textContent='Enviando solicitud…';
   try {const result=await detailRequest('/solicitudes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id_planta:detailPlant.id_planta,mensaje:message})});if(!Number.isInteger(result.id_solicitud))throw new Error('No se pudo confirmar la solicitud. Recarga la página para consultar su estado.');adoptionSent=true;updateAdoptionButton();detailEl('adoptionDialog').close();window.location.href='/views/solicitudes.html?tipo=enviadas&vista=enviada&id='+result.id_solicitud;}

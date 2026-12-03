@@ -3,17 +3,32 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const fs=require('node:fs');
 const path=require('node:path');
-function setup({own=false,pending=false,unavailable=false,postStatus=201,photos,cover}={}) {
+function setup({own=false,pending=false,pendingResponse,unavailable=false,postStatus=201,photos,cover}={}) {
   const elements=new Map(),calls=[];
   const node=()=>({hidden:true,children:[],handlers:{},value:'Quiero darle un hogar',addEventListener(k,v){this.handlers[k]=v;},setAttribute(key,value){this[key]=value;},append(...children){this.children.push(...children);},replaceChildren(...children){this.children=children;},showModal(){this.open=true;},close(){this.open=false;},reportValidity(){return true;}});
   const el=id=>{if(!elements.has(id))elements.set(id,node());return elements.get(id);};
   const plant={id_planta:7,id_usuario:own?1:2,nombre:'Monstera',estado_planta:unavailable?'ADOPTADA':'DISPONIBLE',visible:true,eliminada:false,puede_solicitar:true,fotografias:photos,fotografia_url:cover};
   const context={document:{getElementById:el,createElement:node},window:{ADOPPLANT_API_URL:'https://api.example/api',location:{search:'?id=7',replace(){}}},sessionStorage:{getItem:()=> 'token',removeItem(){}},URL,URLSearchParams,AbortController,setTimeout,clearTimeout,
-    async fetch(url,options){calls.push({url,options});const post=options.method==='POST';return {ok:!post||postStatus===201,status:post?postStatus:200,json:async()=>post?(postStatus===201?{id_solicitud:9}:{detail:'La planta no está disponible'}):url.endsWith('/usuarios/me')?{id_usuario:1}:url.includes('/solicitudes?')?(pending?[{id_solicitud:9}]:[]):plant};}};
+    async fetch(url,options){calls.push({url,options});const post=options.method==='POST';return {ok:!post||postStatus===201,status:post?postStatus:200,json:async()=>post?(postStatus===201?{id_solicitud:9}:{detail:'La planta no está disponible'}):url.endsWith('/usuarios/me')?{id_usuario:1}:url.includes('/solicitudes?')?(pendingResponse ?? (pending?[{id_solicitud:9}]:[])):plant};}};
   vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(__dirname,'../views/planta.js'),'utf8'),context);
   return {context,el,calls};
 }
 const tick=()=>new Promise(r=>setImmediate(r));
+test('la foto aparece mientras se comprueban las solicitudes y el envío sigue bloqueado', async () => {
+  const cover = 'https://example.com/portada.jpg';
+  let finishCheck;
+  const pendingResponse = new Promise(resolve => { finishCheck = resolve; });
+  const s = setup({cover, pendingResponse});
+  await tick();
+  assert.equal(s.el('plantDetail').hidden, false);
+  assert.equal(s.el('plantImage').src, cover);
+  assert.equal(s.el('requestAdoption').disabled, true);
+  s.el('requestAdoption').handlers.click();
+  assert.equal(s.el('adoptionDialog').open, undefined);
+  finishCheck([]);
+  await tick();
+  assert.equal(s.el('requestAdoption').disabled, false);
+});
 test('la ficha permite ver cada foto y muestra cuál está seleccionada', async () => {
   const cover = 'https://example.com/primera.jpg', other = 'https://example.com/segunda.png';
   const s = setup({photos:[cover, other], cover}); await tick();

@@ -96,78 +96,34 @@ window.plantMotion = (() => {
     }
   }
 
-  function rememberPhoto(id, photo) {
+  function rememberPhoto(id) {
     try {
-      sessionStorage.removeItem(navigationKey);
-      if (preference.matches || !photo.naturalWidth) return;
-      const rect = photo.getBoundingClientRect();
-      if (!visibleRect(rect)) return;
-      sessionStorage.setItem(navigationKey, JSON.stringify({
-        id: String(id), src: photo.currentSrc || photo.src, at: Date.now(), viewport: window.innerWidth,
-        left: rect.left, top: rect.top, width: rect.width, height: rect.height,
-      }));
+      sessionStorage.setItem(navigationKey, JSON.stringify({id: String(id), at: Date.now()}));
     } catch (_) { /* Storage is optional for navigation. */ }
   }
 
-  function expandPhoto(id, image, frame) {
+  function expandPhoto(id, image) {
     let start;
     try {
       start = JSON.parse(sessionStorage.getItem(navigationKey));
       sessionStorage.removeItem(navigationKey);
     } catch (_) { return; }
-    if (!start || preference.matches || !image.animate || !image.decode ||
-        start.id !== String(id) || start.src !== image.src || Date.now() - start.at > 5000 ||
-        Math.abs(start.viewport - window.innerWidth) > 24 ||
-        ![start.left, start.top, start.width, start.height].every(Number.isFinite) ||
-        start.width <= 0 || start.height <= 0) return;
+    if (!start || start.id !== String(id) || preference.matches || !image.decode) return;
 
+    const source = image.src;
     let cancelled = false;
     let animation;
-    const originalOpacity = image.style.opacity;
-    image.style.opacity = '0';
-    const restore = () => { image.style.opacity = originalOpacity; };
-    const timeout = setTimeout(() => { cancelled = true; restore(); }, 350);
     image.decode().then(() => {
-      clearTimeout(timeout);
-      const target = image.getBoundingClientRect();
-      if (cancelled || preference.matches || image.src !== start.src || !visibleRect(target)) {
-        restore();
-        return;
-      }
-
-      const overlay = document.createElement('div');
-      overlay.setAttribute('aria-hidden', 'true');
-      const copy = image.cloneNode(false);
-      copy.removeAttribute('id');
-      copy.alt = '';
-      const style = getComputedStyle(frame);
-      Object.assign(overlay.style, {
-        position: 'fixed', zIndex: '20', pointerEvents: 'none', overflow: 'hidden',
-        background: style.backgroundColor, borderRadius: style.borderRadius,
-      });
-      Object.assign(copy.style, {
-        display: 'block', width: '100%', height: '100%',
-        objectFit: getComputedStyle(image).objectFit,
-      });
-      overlay.append(copy);
-      document.body.append(overlay);
-      const geometry = rect => ({
-        left: rect.left + 'px', top: rect.top + 'px',
-        width: rect.width + 'px', height: rect.height + 'px',
-      });
-      animation = animate(overlay, [
-        {...geometry(start), borderRadius: '15px'},
-        {...geometry(target), borderRadius: style.borderRadius},
-      ], 370);
-      const cleanup = () => { overlay.remove(); restore(); };
-      if (!animation) { cleanup(); return; }
-      animation.finished.then(cleanup, cleanup);
-    }).catch(() => { clearTimeout(timeout); restore(); });
+      if (cancelled || image.src !== source || Date.now() - start.at > 1000 ||
+          !visibleRect(image.getBoundingClientRect())) return;
+      animation = animate(image, [
+        {scale: .975, opacity: .88},
+        {scale: 1, opacity: 1},
+      ], 230);
+    }).catch(() => {});
     return () => {
       cancelled = true;
-      clearTimeout(timeout);
-      restore();
-      animation?.finish();
+      animation?.cancel();
     };
   }
 
