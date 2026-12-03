@@ -1,1 +1,23 @@
 main{max-width:1150px}.admin-tabs{display:flex;gap:12px;margin:25px 0}.admin-tabs button,.admin-pages button,#retryAdmin{padding:11px 18px;border:1px solid #dde5d3;border-radius:22px;background:#f0f3e8;color:#345c39}.admin-tabs .selected{background:#20472e;color:white}#adminSearch{display:flex;align-items:center;gap:14px;background:#f2efe4;padding:18px;border-radius:18px;margin-bottom:22px}#adminSearch label{font-size:11px}#adminQuery{background:white;border-radius:15px;padding:12px}#adminSearch button,.row-action,#adminConfirm{background:#20472e;color:white;border:0;border-radius:20px;padding:10px 15px;font-size:11px}.table-wrap{overflow:auto;background:white;border:1px solid #e9ebdf;border-radius:18px}table{width:100%;border-collapse:collapse;text-align:left;font-size:12px}th,td{padding:16px;border-bottom:1px solid #f0efe5}th{background:#f4f6ee;color:#65775c;font-size:10px;text-transform:uppercase}td{max-width:320px;overflow-wrap:anywhere}td small{display:block;margin-top:5px;color:#83917b}.row-action{white-space:nowrap}.admin-pages{display:flex;align-items:center;justify-content:center;gap:24px;margin:24px}.admin-pages span{font-size:11px}#adminReason{display:block;width:100%;font:inherit;font-size:12px;padding:12px;border:1px solid #dfe4d6;border-radius:12px;margin:10px 0}.dialog-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:20px}#adminCancel{border:0;background:#efede3;border-radius:20px;padding:10px 18px}#adminStatus,#adminActionStatus{color:#94503c}@media(max-width:650px){header{height:auto;flex-wrap:wrap;padding:20px}header nav{display:flex!important}#adminSearch{flex-wrap:wrap}#adminSearch label{width:100%}th,td{padding:12px;font-size:10px}.admin-tabs{gap:6px}.admin-tabs button{padding:10px 14px}}
+.admin-tabs { flex-wrap: wrap; }
+.admin-summary {
+  background: var(--papel);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  margin-bottom: 16px;
+  padding: 16px 18px;
+}
+.admin-summary p { margin: 8px 0 0; color: var(--texto-secundario); }
+.admin-member-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 12px; }
+.admin-member-fields label { display: grid; gap: 4px; font-size: .875rem; }
+.admin-member-fields :is(input, select, button) {
+  min-height: 42px;
+  max-width: none;
+  background: var(--verde-claro);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--verde-bosque);
+  font: inherit;
+}
+.admin-member-fields input { width: 9rem; }

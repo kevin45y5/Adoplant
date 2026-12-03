@@ -192,7 +192,8 @@
     byId('guideSearch').value = (new URLSearchParams(window.location.search).get('q') || '').slice(0, 110);
     byId('guideLibrary').hidden = false;
     try {
-      isAdmin = (await request('/admin/me', {signal: AbortSignal.timeout(2500)})).ok;
+      const profile = await request('/admin/me', {signal: AbortSignal.timeout(2500)});
+      isAdmin = profile.ok && (await profile.json()).administrador === true;
       byId('officialOption').hidden = !isAdmin;
     } catch (_) { /* A failed role check leaves community publishing available. */ }
     if (sessionStorage.getItem('token') === token) await loadGuides();

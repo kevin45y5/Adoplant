@@ -3,7 +3,12 @@ const homeElement = id => document.getElementById(id);
 async function showAdminAccess(token){
   const link=homeElement('adminNav');if(!link)return;link.hidden=true;
   try{const response=await fetch(window.ADOPPLANT_API_URL+'/admin/me',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
-    if(response.ok){const user=await response.json();if(sessionStorage.getItem('token')===token)link.hidden=user.administrador!==true;}
+    if (response.ok) {
+      const user = await response.json();
+      if (sessionStorage.getItem('token') === token) {
+        link.hidden = user.administrador !== true && !['MODERADOR', 'ANALISTA'].includes(user.rol);
+      }
+    }
   }catch(_){link.hidden=true;}
 }
 let checkingSession = false;

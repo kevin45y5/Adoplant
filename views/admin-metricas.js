@@ -82,6 +82,9 @@ const panelMetricas = (() => {
       ['Adoptadas', embudo.adoptadas],
       ['Tasa de conversión', embudo.tasaConversion + '%'],
     ]);
+    elemento('metricasUsuariosDetalle').hidden = !usuarios;
+    elemento('metricasReportesDetalle').hidden = !reportes;
+    if (!usuarios || !reportes) return;
     const nombreYTotal = fila => fila.nombre + ' — ' + fila.total;
     mostrarLista('metricasDonantes', usuarios.topDonantes, nombreYTotal, 'Sin datos todavía');
     mostrarLista('metricasAdoptantes', usuarios.topAdoptantes, nombreYTotal, 'Sin datos todavía');
@@ -95,14 +98,16 @@ const panelMetricas = (() => {
     error.hidden = true;
     estado.textContent = 'Cargando métricas…';
     try {
-      const resultados = await Promise.all([
+      const consultas = [
         adminApi('/metricas/resumen'),
         adminApi('/metricas/evolucion?meses=' + encodeURIComponent(meses.value)),
         adminApi('/metricas/plantas-por-categoria'),
         adminApi('/metricas/embudo'),
-        adminApi('/metricas/usuarios?limite=5'),
-        adminApi('/metricas/reportes?limite=5'),
-      ]);
+      ];
+      if (adminUser.rol === 'ADMINISTRADOR') {
+        consultas.push(adminApi('/metricas/usuarios?limite=5'), adminApi('/metricas/reportes?limite=5'));
+      }
+      const resultados = await Promise.all(consultas);
       if (solicitud !== version) return;
       datos.hidden = false;
       renderizar(...resultados);

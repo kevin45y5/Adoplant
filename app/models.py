@@ -13,6 +13,20 @@ class Administrador(Base):
     id_administrador = Column(Integer, primary_key=True, autoincrement=True)
     id_usuario = Column(Integer, ForeignKey("public.usuario.id_usuario"),
                         nullable=False, unique=True)
+    rol = Column(String(20), nullable=False, server_default=text("'ADMINISTRADOR'"))
+
+
+class AccionAdministrativa(Base):
+    __tablename__ = "accion_administrativa"
+    __table_args__ = {"schema": "public"}
+
+    id_accion = Column(Integer, primary_key=True)
+    id_actor = Column(Integer, nullable=False)
+    accion = Column(String(60), nullable=False)
+    entidad = Column(String(20), nullable=False)
+    id_objetivo = Column(Integer, nullable=False)
+    detalle = Column(String(500))
+    fecha = Column(DateTime(timezone=True), nullable=False, server_default=text("CURRENT_TIMESTAMP"))
 
 
 class Planta(Base):

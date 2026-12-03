@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Usuario, Planta, Administrador
 from app.schemas import PlantaRespuesta, PlantaModeracion
-from app.dependencies import obtener_administrador_actual as es_administrador
+from app.dependencies import obtener_moderador_actual
+from app.services.auditoria import registrar_accion
 
 router = APIRouter(prefix="/admin/plantas", tags=["Administración de plantas"])
 
@@ -18,7 +19,7 @@ router = APIRouter(prefix="/admin/plantas", tags=["Administración de plantas"])
 )
 def listar_plantas_admin(
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(es_administrador),
+    usuario: Usuario = Depends(obtener_moderador_actual),
     q: str | None = Query(default=None, description="Buscar por nombre de planta"),
     skip: int = Query(default=0, ge=0, description="Registro inicial para paginación"),
     limit: int = Query(default=100, ge=1, le=500, description="Máximo de registros a devolver"),
@@ -42,7 +43,7 @@ def listar_plantas_admin(
 def obtener_planta_admin(
     id_planta: int,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(es_administrador),
+    usuario: Usuario = Depends(obtener_moderador_actual),
 ):
     """Consultar una publicación por ID, incluyendo las ocultas o eliminadas.
     Requiere rol de administrador. No expone chats ni puntos de encuentro."""
@@ -68,7 +69,7 @@ def moderar_planta(
     id_planta: int,
     datos: PlantaModeracion,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(es_administrador),
+    usuario: Usuario = Depends(obtener_moderador_actual),
 ):
     """Aplicar borrado u ocultamiento lógico a una publicación.
     Requiere motivo no vacío y rol de administrador.
@@ -77,7 +78,7 @@ def moderar_planta(
     Conserva fotos, solicitudes y historial de adopciones.
     Dispara notificación al donante explicando el motivo."""
     planta = db.execute(
-        select(Planta).where(Planta.id_planta == id_planta)
+        select(Planta).where(Planta.id_planta == id_planta).with_for_update()
     ).scalar_one_or_none()
 
     if planta is None:
@@ -103,6 +104,8 @@ def moderar_planta(
         select(Administrador.id_administrador).where(Administrador.id_usuario == usuario.id_usuario)
     )
 
+    accion = "Retiró publicación" if planta.eliminada else "Mostró publicación" if planta.visible else "Ocultó publicación"
+    registrar_accion(db, usuario, accion, "Publicación", id_planta, motivo)
     db.add(planta)
     db.commit()
     db.refresh(planta)

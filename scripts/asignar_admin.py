@@ -21,6 +21,8 @@ def asignar(db):
     existente = db.scalar(select(Administrador).where(Administrador.id_usuario == usuario.id_usuario))
     if existente is None:
         db.add(Administrador(id_usuario=usuario.id_usuario))
+    else:
+        existente.rol = "ADMINISTRADOR"
     db.commit()
     return usuario.id_usuario
 

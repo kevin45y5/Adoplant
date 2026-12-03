@@ -6,6 +6,7 @@ from app.database import get_db
 from app.dependencies import obtener_administrador_actual
 from app.models import Usuario
 from app.schemas import UsuarioEstadoActualizacion, UsuarioRespuesta, UsuariosPagina
+from app.services.auditoria import registrar_accion
 
 
 router = APIRouter(
@@ -65,8 +66,13 @@ def cambiar_estado_usuario(
 ):
     if id_usuario == administrador.id_usuario and datos.estado == "BLOQUEADO":
         raise HTTPException(409, "No puedes bloquear tu propia cuenta de administrador")
-    usuario = consultar_usuario(id_usuario, db)
-    usuario.estado = datos.estado
-    db.commit()
-    db.refresh(usuario)
+    usuario = db.get(Usuario, id_usuario, with_for_update=True)
+    if usuario is None:
+        raise HTTPException(404, "Usuario no encontrado")
+    if usuario.estado != datos.estado:
+        usuario.estado = datos.estado
+        accion = "Bloqueó usuario" if datos.estado == "BLOQUEADO" else "Reactivó usuario"
+        registrar_accion(db, administrador, accion, "Usuario", id_usuario)
+        db.commit()
+        db.refresh(usuario)
     return usuario

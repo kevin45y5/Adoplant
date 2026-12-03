@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.dependencies import obtener_administrador_actual as es_administrador, obtener_usuario_actual
+from app.dependencies import obtener_moderador_actual, obtener_usuario_actual
 from app.database import get_db
 from app.models import Administrador, Reporte, Usuario
 from app.schemas import (
@@ -10,6 +10,7 @@ from app.schemas import (
     ReporteEstadoActualizar,
     ReporteRespuesta,
 )
+from app.services.auditoria import registrar_accion
 
 
 ESTADOS_REPORTE = ("EN_REVISION", "RESUELTO")
@@ -82,7 +83,7 @@ def crear_reporte(
 )
 def buscar_reportes(
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(es_administrador),
+    usuario: Usuario = Depends(obtener_moderador_actual),
     id_reportante: int | None = Query(default=None, gt=0),
     id_reportado: int | None = Query(default=None, gt=0),
     estado: str | None = Query(default=None),
@@ -109,6 +110,22 @@ def buscar_reportes(
     return db.execute(consulta).scalars().all()
 
 
+@admin_router.get("/pendientes", dependencies=[Depends(obtener_moderador_actual)])
+def reportes_pendientes(
+    db: Session = Depends(get_db),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+):
+    en_revision = Reporte.estado == "EN_REVISION"
+    total = db.scalar(select(func.count()).select_from(Reporte).where(en_revision))
+    reportes = db.scalars(
+        select(Reporte).where(en_revision)
+        .order_by(Reporte.fecha_creacion, Reporte.id_reporte)
+        .offset(skip).limit(limit)
+    ).all()
+    return {"total": total, "filas": [ReporteRespuesta.model_validate(r) for r in reportes]}
+
+
 @admin_router.get(
     "/{id_reporte}",
     response_model=ReporteRespuesta,
@@ -117,7 +134,7 @@ def buscar_reportes(
 def obtener_reporte(
     id_reporte: int,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(es_administrador),
+    usuario: Usuario = Depends(obtener_moderador_actual),
 ):
     """Devuelve el detalle con reportante, reportado, motivo y fecha."""
     reporte = db.execute(
@@ -142,13 +159,13 @@ def actualizar_estado_reporte(
     id_reporte: int,
     datos: ReporteEstadoActualizar,
     db: Session = Depends(get_db),
-    usuario: Usuario = Depends(es_administrador),
+    usuario: Usuario = Depends(obtener_moderador_actual),
 ):
     """Cambia entre EN_REVISION y RESUELTO y asocia al administrador que lo gestiona."""
     estado_normalizado = _validar_estado(datos.estado)
 
     reporte = db.execute(
-        select(Reporte).where(Reporte.id_reporte == id_reporte)
+        select(Reporte).where(Reporte.id_reporte == id_reporte).with_for_update()
     ).scalar_one_or_none()
 
     if reporte is None:
@@ -157,6 +174,8 @@ def actualizar_estado_reporte(
             detail="Reporte no encontrado",
         )
 
+    if reporte.estado == estado_normalizado:
+        return reporte
     admin = db.execute(
         select(Administrador).where(
             Administrador.id_usuario == usuario.id_usuario
@@ -167,6 +186,8 @@ def actualizar_estado_reporte(
     reporte.id_administrador = (
         admin.id_administrador if admin is not None else None
     )
+    accion = "Resolvió reporte" if estado_normalizado == "RESUELTO" else "Reabrió reporte"
+    registrar_accion(db, usuario, accion, "Reporte", id_reporte)
     db.add(reporte)
     db.commit()
     db.refresh(reporte)

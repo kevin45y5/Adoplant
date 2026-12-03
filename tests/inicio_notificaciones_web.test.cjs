@@ -14,6 +14,19 @@ function setup(rows,notifications=[]){
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
+test('muestra el acceso al panel para cada función vigente', async () => {
+  const s = setup([]);
+  await tick();
+  for (const role of ['ADMINISTRADOR', 'MODERADOR', 'ANALISTA', 'SIN_ACCESO']) {
+    s.context.fetch = async () => ({
+      ok: role !== 'SIN_ACCESO',
+      json: async () => ({rol: role, administrador: role === 'ADMINISTRADOR'}),
+    });
+    await s.context.showAdminAccess('token');
+    assert.equal(s.el('adminNav').hidden, role === 'SIN_ACCESO');
+  }
+});
+
 test('muestra en inicio si una solicitud fue aceptada o rechazada',async()=>{
   const s=setup([
     {id_solicitud:12,id_planta:7,estado:'ACEPTADA',fecha_solicitud:'2026-10-03T12:00:00Z',nombre_planta:'Monstera deliciosa'},

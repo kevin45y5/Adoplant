@@ -4,7 +4,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials
 
-from app.dependencies import bearer
+from app.dependencies import bearer, obtener_funcion_actual
 
 router = APIRouter(prefix="/admin/metricas", tags=["Métricas de administración"])
 
@@ -20,11 +20,14 @@ async def consultar_metrica(
     meses: int | None = None,
     limite: int | None = None,
     credenciales: HTTPAuthorizationCredentials | None = Depends(bearer),
+    rol: str = Depends(obtener_funcion_actual),
 ) -> Response:
     if credenciales is None:
         raise HTTPException(401, "Inicia sesión para consultar las métricas", headers={
             "WWW-Authenticate": "Bearer",
         })
+    if rol != "ADMINISTRADOR" and (rol != "ANALISTA" or metrica in ("usuarios", "reportes")):
+        raise HTTPException(403, "Tu función no tiene acceso a esta métrica")
 
     # .NET comprueba la firma del JWT y el rol antes de consultar PostgreSQL.
     params = {}

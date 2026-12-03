@@ -72,15 +72,34 @@ def obtener_usuario_actual(
     )
 
 
+def obtener_funcion_actual(
+    usuario: Usuario = Depends(obtener_usuario_actual),
+    db: Session = Depends(get_db),
+) -> str:
+    consulta = select(Administrador.rol).where(
+        Administrador.id_usuario == usuario.id_usuario
+    )
+    rol = db.execute(consulta).scalar_one_or_none()
+    if rol not in ("ADMINISTRADOR", "MODERADOR", "ANALISTA"):
+        raise HTTPException(
+            status_code=403, detail="Tu cuenta no tiene acceso al panel"
+        )
+    return rol
+
+
 def obtener_administrador_actual(
     usuario: Usuario = Depends(obtener_usuario_actual),
     db: Session = Depends(get_db),
 ) -> Usuario:
-    consulta = select(Administrador.id_administrador).where(
-        Administrador.id_usuario == usuario.id_usuario
-    )
-    if db.execute(consulta).scalar_one_or_none() is None:
-        raise HTTPException(
-            status_code=403, detail="Se requieren permisos de administrador"
-        )
+    if obtener_funcion_actual(usuario, db) != "ADMINISTRADOR":
+        raise HTTPException(403, "Se requieren permisos de administrador")
+    return usuario
+
+
+def obtener_moderador_actual(
+    usuario: Usuario = Depends(obtener_usuario_actual),
+    rol: str = Depends(obtener_funcion_actual),
+) -> Usuario:
+    if rol not in ("ADMINISTRADOR", "MODERADOR"):
+        raise HTTPException(403, "Se requieren permisos de moderación")
     return usuario

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Administración · PlantHaven</title>
   <link rel="stylesheet" href="/views/catalogo.css?v=3">
-  <link rel="stylesheet" href="/views/admin.css?v=2">
+  <link rel="stylesheet" href="/views/admin.css?v=3">
   <link rel="stylesheet" href="/views/admin-metricas.css">
   <script src="/views/config.js?v=2" defer></script>
   <script src="/views/vendor/chart.umd.min.js" defer></script>
-  <script src="/views/admin-metricas.js" defer></script>
-  <script src="/views/admin.js?v=2" defer></script>
+  <script src="/views/admin-metricas.js?v=2" defer></script>
+  <script src="/views/admin.js?v=3" defer></script>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/views/tema.css?v=2">
   <link rel="stylesheet" href="/views/modulos.css?v=2">
@@ -34,13 +34,36 @@
 
     <section id="adminPanel" hidden>
       <div class="admin-tabs" role="group" aria-label="Secciones de administración">
-        <button type="button" data-admin-tab="usuarios" class="selected" aria-pressed="true">Usuarios</button>
+        <button type="button" data-admin-tab="pendientes" aria-pressed="false">Pendientes</button>
+        <button type="button" data-admin-tab="usuarios" aria-pressed="false">Usuarios</button>
         <button type="button" data-admin-tab="plantas" aria-pressed="false">Publicaciones</button>
         <button type="button" data-admin-tab="reportes" aria-pressed="false">Reportes</button>
         <button type="button" data-admin-tab="metricas" aria-pressed="false" aria-controls="adminMetricas">Métricas</button>
+        <button type="button" data-admin-tab="historial" aria-pressed="false">Historial</button>
+        <button type="button" data-admin-tab="equipo" aria-pressed="false">Permisos</button>
       </div>
 
       <div id="adminGestion">
+        <section id="adminPendientes" class="admin-summary" hidden>
+          <h2>Reportes pendientes</h2>
+          <p id="adminReportCount" role="status"></p>
+        </section>
+        <form id="adminMemberForm" class="admin-summary" hidden>
+          <h2>Permisos del equipo</h2>
+          <div class="admin-member-fields">
+            <label>ID del usuario <input id="adminMemberId" type="number" min="1" max="2147483647" step="1" required></label>
+            <label>Función
+              <select id="adminMemberRole">
+                <option value="MODERADOR">Moderación</option>
+                <option value="ANALISTA">Métricas generales</option>
+                <option value="ADMINISTRADOR">Administración completa</option>
+                <option value="SIN_ACCESO">Sin acceso al panel</option>
+              </select>
+            </label>
+            <button class="primary" type="submit">Revisar cambio</button>
+          </div>
+          <p>Consulta el ID de una cuenta en Usuarios.</p>
+        </form>
         <form id="adminSearch">
           <label for="adminQuery">Buscar usuarios o plantas</label>
           <input id="adminQuery" placeholder="Nombre, correo o ID de usuario" maxlength="150">
@@ -92,14 +115,14 @@
               <h3>Proceso de adopción</h3>
               <dl id="metricasEmbudo" class="metricas-pasos"></dl>
             </article>
-            <article class="metricas-tarjeta">
+            <article class="metricas-tarjeta" id="metricasUsuariosDetalle">
               <h3>Usuarios destacados</h3>
               <div class="metricas-columnas">
                 <div><h4>Más donaciones</h4><ol id="metricasDonantes"></ol></div>
                 <div><h4>Más adopciones</h4><ol id="metricasAdoptantes"></ol></div>
               </div>
             </article>
-            <article class="metricas-tarjeta metricas-ancha">
+            <article class="metricas-tarjeta metricas-ancha" id="metricasReportesDetalle">
               <h3>Reportes</h3>
               <div class="metricas-columnas">
                 <div><h4>Por estado</h4><ul id="metricasReportesEstado"></ul></div>

@@ -10,7 +10,7 @@ from sqlalchemy.pool import StaticPool
 from app import dependencies, security
 from app.database import get_db
 from app.main import app
-from app.models import Administrador, Usuario
+from app.models import AccionAdministrativa, Administrador, Usuario
 
 
 @pytest.fixture
@@ -25,7 +25,8 @@ def admin_api(monkeypatch):
 
     with engine.begin() as conn:
         conn.exec_driver_sql("CREATE TABLE usuario (id_usuario INTEGER PRIMARY KEY, nombre TEXT, apellido TEXT, correo TEXT, telefono TEXT, contrasena TEXT, estado TEXT, fecha_registro DATETIME)")
-        conn.exec_driver_sql("CREATE TABLE administrador (id_administrador INTEGER PRIMARY KEY, id_usuario INTEGER UNIQUE)")
+        conn.exec_driver_sql("CREATE TABLE administrador (id_administrador INTEGER PRIMARY KEY, id_usuario INTEGER UNIQUE, rol TEXT NOT NULL DEFAULT 'ADMINISTRADOR')")
+        AccionAdministrativa.__table__.create(conn)
     clave = "clave-exclusiva-de-integracion-" * 4
     monkeypatch.setattr(security, "JWT_SECRET_KEY", clave)
     monkeypatch.setattr(dependencies, "JWT_SECRET_KEY", clave)
